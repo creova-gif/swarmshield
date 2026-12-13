@@ -12,6 +12,9 @@ dedup check against live tracks.
 
 from __future__ import annotations
 
+import math
+from collections import deque
+
 import numpy as np
 from numpy.typing import NDArray
 
@@ -105,6 +108,9 @@ class FusionPipeline:
         bearing_meas_std_rad: float = 0.01,
         ray_chain_gate_m: float = 60.0,
         fix_residual_gate_m: float = 150.0,
+        streak_window: int = 10,
+        streak_min_hits: int = 6,
+        streak_gate_sigmas: float = 3.0,
     ) -> None:
         self._tracker = MultiTracker(
             dt=dt,
@@ -116,11 +122,58 @@ class FusionPipeline:
         self._bearing_meas_std_rad = bearing_meas_std_rad
         self._ray_chain_gate_m = ray_chain_gate_m
         self._fix_residual_gate_m = fix_residual_gate_m
+        self._streak_window = streak_window
+        self._streak_min_hits = streak_min_hits
+        self._streak_gate_sigmas = streak_gate_sigmas
+        # Residual rays per tick, oldest first. A ray that keeps appearing
+        # at the same bearing across contiguous ticks is a real emitter the
+        # 3-sensor seed gate cannot yet triangulate; persistence is what
+        # separates it from a chance ray crossing.
+        self._resid_hist: deque[dict[str, list[Detection]]] = deque(
+            maxlen=streak_window
+        )
 
     def _meas_std(self, det: Detection) -> float:
         if det.bearing_std_rad > 0.0:
             return float(det.bearing_std_rad)
         return _MEAS_STD_BY_KIND.get(det.sensor_kind, self._bearing_meas_std_rad)
+
+    @staticmethod
+    def _ang_dist(a: Detection, b: Detection) -> float:
+        daz = _wrap(a.azimuth - b.azimuth)
+        de = a.elevation - b.elevation
+        return math.sqrt(daz * daz + de * de)
+
+    def _streak_detections(self, residual: list[Detection]) -> list[Detection]:
+        """Residual rays whose bearing recurs across the history window.
+
+        A ray is a streak member when, counting this tick, it appears in at
+        least ``streak_min_hits`` of the last ``streak_window`` ticks for its
+        sensor within a ``streak_gate_sigmas`` angular gate. Persistence —
+        not same-tick geometry — is what makes a two-ray fix trustworthy
+        enough to birth a track.
+        """
+        if len(self._resid_hist) + 1 < self._streak_min_hits:
+            return []
+        by_sensor_hist: dict[str, list[list[Detection]]] = {}
+        for tick in self._resid_hist:
+            for sid, dets in tick.items():
+                by_sensor_hist.setdefault(sid, []).append(dets)
+        streaks: list[Detection] = []
+        for det in residual:
+            past = by_sensor_hist.get(det.sensor_id, [])
+            hits = 1
+            std = self._meas_std(det)
+            for tick_dets in past:
+                if any(
+                    self._ang_dist(det, old) <= self._streak_gate_sigmas
+                    * math.sqrt(std * std + self._meas_std(old) ** 2)
+                    for old in tick_dets
+                ):
+                    hits += 1
+            if hits >= self._streak_min_hits:
+                streaks.append(det)
+        return streaks
 
     def process(self, detections: list[Detection]) -> list[Track]:
         """Process one tick of detections; returns current track list."""
@@ -234,6 +287,10 @@ class FusionPipeline:
         # holding a real target's ray starves within no_fix_delete_ticks
         # and the ray returns to the residual pool.
         residual = [d for d in detections if id(d) not in claimed_by]
+        by_sensor_resid: dict[str, list[Detection]] = {}
+        for det in residual:
+            by_sensor_resid.setdefault(det.sensor_id, []).append(det)
+        self._resid_hist.append(by_sensor_resid)
         observations = cluster_detections(
             residual,
             position_gate_m=self._position_gate_m,
@@ -265,6 +322,31 @@ class FusionPipeline:
             ):
                 continue
             updated_tracks.add(self._tracker.create_track(obs))
+
+        # Bearing-persistence seeding: rays that survived unclaimed for
+        # several ticks get a second chance as a two-ray fix. Same-tick
+        # two-ray clustering was tried and rejected (ghost intersections
+        # flood); requiring the pairing to persist across the window is
+        # the temporal gate that keeps real emitters and drops chance
+        # crossings.
+        streaks = self._streak_detections(residual)
+        if streaks:
+            for obs in cluster_detections(
+                streaks,
+                position_gate_m=self._position_gate_m,
+                pair_gate_m=75.0,
+            ):
+                if obs.position is None:
+                    continue
+                if len({d.sensor_id for d in obs.detections}) < 2:
+                    continue
+                if obs.rf_corroborated and 0.0 < obs.class_score < 0.45:
+                    continue
+                if self._tracker.has_track_near(
+                    obs.position, dedup_gate_m=self._position_gate_m
+                ):
+                    continue
+                updated_tracks.add(self._tracker.create_track(obs))
 
         self._tracker.merge_duplicates()
         self._tracker.mark_missed(updated_tracks)

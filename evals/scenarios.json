@@ -10,7 +10,8 @@
       "dropout": 0.2,
       "seed": 0,
       "ticks": 500,
-      "rationale": "Canonical scenario; matches benchmarks/ configuration."
+      "rationale": "Canonical scenario; matches benchmarks/ configuration.",
+      "source": "world"
     },
     {
       "name": "dense-swarm",
@@ -19,7 +20,8 @@
       "dropout": 0.2,
       "seed": 11,
       "ticks": 500,
-      "rationale": "Double swarm density — stresses ray-chain correspondence and merge logic."
+      "rationale": "Double swarm density \u2014 stresses ray-chain correspondence and merge logic.",
+      "source": "world"
     },
     {
       "name": "bird-heavy",
@@ -28,7 +30,8 @@
       "dropout": 0.2,
       "seed": 23,
       "ticks": 500,
-      "rationale": "Clutter-dominated — stresses bird-track suppression and class consistency."
+      "rationale": "Clutter-dominated \u2014 stresses bird-track suppression and class consistency.",
+      "source": "world"
     },
     {
       "name": "degraded-sensors",
@@ -37,7 +40,8 @@
       "dropout": 0.45,
       "seed": 37,
       "ticks": 500,
-      "rationale": "Nearly half of detections dropped — stresses coasting and re-acquisition."
+      "rationale": "Nearly half of detections dropped \u2014 stresses coasting and re-acquisition.",
+      "source": "world"
     },
     {
       "name": "sparse-quiet",
@@ -46,7 +50,14 @@
       "dropout": 0.05,
       "seed": 51,
       "ticks": 500,
-      "rationale": "Easy regime floor — regressions here indicate a broken invariant, not tuning."
+      "rationale": "Easy regime floor \u2014 regressions here indicate a broken invariant, not tuning.",
+      "source": "world"
+    },
+    {
+      "name": "recorded-baseline",
+      "source": "fixture",
+      "fixture": "evals/fixtures/baseline-seed0-200t.json",
+      "rationale": "Recorded stream replay \u2014 proves the fixture path end-to-end (the ingest route lab/pilot captures will use). Matches baseline-swarm world params at 200 ticks."
     }
   ]
 }

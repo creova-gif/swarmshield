@@ -1,0 +1,48 @@
+{
+  "manifest_version": 1,
+  "tier": "synthetic",
+  "ran_at": "2026-12-13T04:05:26",
+  "scenarios": [
+    {
+      "name": "recorded-baseline",
+      "params": {
+        "source": "fixture",
+        "fixture": "evals/fixtures/baseline-seed0-200t.json",
+        "ticks": 200,
+        "tier": "synthetic"
+      },
+      "subject": {
+        "rmse_m": 37.86484629703256,
+        "mota": -0.12650000000000006,
+        "bird_track_rate": 0.53,
+        "loop_time_ms_mean": 7.629799999999993,
+        "loop_time_ms_p95": 10.116899999999955,
+        "components": {
+          "total_gt": 4000.0,
+          "misses": 2473.0,
+          "false_positives": 2033.0,
+          "id_switches": 0.0
+        }
+      },
+      "baseline_cluster_geometry": {
+        "rmse_m": 44.78202260459588,
+        "mota": -0.274,
+        "bird_track_rate": 0.295,
+        "loop_time_ms_mean": 2.6062850000000126,
+        "loop_time_ms_p95": 4.004499999999721,
+        "components": {
+          "total_gt": 4000.0,
+          "misses": 3723.0,
+          "false_positives": 1329.0,
+          "id_switches": 44.0
+        }
+      },
+      "margin": {
+        "mota": 0.14749999999999996,
+        "rmse_m": 6.917176307563324,
+        "false_positives": -704.0,
+        "misses": 1250.0
+      }
+    }
+  ]
+}

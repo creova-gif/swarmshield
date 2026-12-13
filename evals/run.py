@@ -24,6 +24,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from swarmshield.eval.benchmark import BenchmarkReport, run_benchmark
+from swarmshield.eval.replay import load_fixture, run_fixture
 from swarmshield.fusion.clustering import cluster_detections
 from swarmshield.models import Detection, TargetClass, Track, TrackStatus
 
@@ -103,16 +104,29 @@ def main() -> int:
         "scenarios": [],
     }
     for sc in scenarios:
-        params = {
-            "ticks": sc["ticks"],
-            "n_drones": sc["n_drones"],
-            "n_birds": sc["n_birds"],
-            "dropout": sc["dropout"],
-            "seed": sc["seed"],
-            "tier": manifest["tier"],
-        }
-        subject = run_benchmark(**params)
-        naive = run_benchmark(**params, pipeline=ClusterGeometryBaseline())
+        if sc.get("source", "world") == "fixture":
+            fixture = load_fixture(
+                Path(__file__).resolve().parent.parent / sc["fixture"]
+            )
+            params = {
+                "source": "fixture",
+                "fixture": sc["fixture"],
+                "ticks": len(fixture["ticks"]),
+                "tier": fixture["tier"],
+            }
+            subject = run_fixture(fixture)
+            naive = run_fixture(fixture, pipeline=ClusterGeometryBaseline())
+        else:
+            params = {
+                "ticks": sc["ticks"],
+                "n_drones": sc["n_drones"],
+                "n_birds": sc["n_birds"],
+                "dropout": sc["dropout"],
+                "seed": sc["seed"],
+                "tier": manifest["tier"],
+            }
+            subject = run_benchmark(**params)
+            naive = run_benchmark(**params, pipeline=ClusterGeometryBaseline())
         row = {
             "name": sc["name"],
             "params": params,

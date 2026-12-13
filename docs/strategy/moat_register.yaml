@@ -4,6 +4,7 @@ repo: "swarmshield"
 product_name: "SwarmShield: Multi-Sensor Airspace & Counter-Drone Software"
 license_model: "open-core"
 last_audited: "2026-12-12"
+docs_structure: "directive §15 structure populated: docs/{product,architecture->adr,strategy,research,business,evaluation,legal,roadmap}, experiments/, evals/, benchmarks/; top-level research/ and scripts/ intentionally absent until content exists"
 summary: "- **Model:** Venture Startup / Research Prototype ($2k-$10k/site/yr air-gapped license)"
 
 moats:
