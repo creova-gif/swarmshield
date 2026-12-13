@@ -18,7 +18,11 @@ geometric ghosting cannot occur after birth. Correspondence-set clustering
 (`fusion/clustering.py`) runs only on residual detections to seed new tracks
 (3-sensor fix required); bearing-persistence streaks additionally seed
 tracks from residual rays that recur across >=9 of the last 12 ticks —
-the temporal gate that makes a two-sensor fix safe to birth. Lifecycle rules (`fusion/tracker.py`) kill ghosts:
+the temporal gate that makes a two-sensor fix safe to birth. Detections may
+also carry optional slant range (`Detection.range_m`, ADR-002): a dedicated
+EKF range update, range-gated association, and single-sensor ranged seeding
+activate only when a sensor emits it — bearing-only operation is unchanged.
+Lifecycle rules (`fusion/tracker.py`) kill ghosts:
 fast tentative death, no-fix pruning, duplicate merging.
 
 ## Benchmark (synthetic tier)
@@ -62,7 +66,10 @@ other's association gates. MOTA ~0.5 is a structural plateau for this
 2026-12-13: acceptance is MOTA ≥0.75 on optical + 4 RF baselines —
 **verified 0.759–0.828 (mean 0.786) across seeds 0–4** on dedicated
 1000-tick runs (`benchmarks/benchmark-20261213-130336.json` seed 0);
-≥0.9 remains aspirational for 5+ RF or ≤0.5° DF precision.
+≥0.9 remains aspirational for 5+ RF or ≤0.5° DF precision — **and is now
+demonstrated on synthetic data via the range path**: opt+2RF with 25 m
+slant-range noise scores MOTA 0.879 / 0.901 / 0.899 across seeds 0–2
+(1000 ticks, `benchmarks/benchmark-20261213-183254.json`).
 
 ## Development
 

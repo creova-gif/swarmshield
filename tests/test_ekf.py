@@ -60,3 +60,34 @@ def test_covariance_stays_positive() -> None:
         ekf.update_bearing((0.0, 0.0, 0.0), az, el, 0.01)
     eig = np.linalg.eigvalsh(ekf.covariance)
     assert np.all(eig > 0.0)
+
+
+def test_range_update_converges_along_ray() -> None:
+    """A slant-range update should pull the estimate along the ray direction.
+
+    Seed the EKF at the right bearing but wrong range; repeated range
+    updates from the true sensor must shrink the along-ray error while a
+    bearing-only run would leave it untouched.
+    """
+    sensor = (0.0, 0.0, 10.0)
+    truth = (800.0, 400.0, 120.0)
+    rel = np.asarray(truth) - np.asarray(sensor)
+    rng_true = float(np.linalg.norm(rel))
+    # Wrong-range seed on the same ray.
+    bad = sensor + (rel / rng_true) * 1500.0
+    ekf = ConstantVelocityEKF(tuple(bad), init_pos_std=300.0, init_vel_std=50.0)
+    err0 = float(np.linalg.norm(np.asarray(ekf.position) - truth))
+    for _ in range(20):
+        ekf.predict(0.1)
+        ekf.update_range(sensor, rng_true, meas_std_m=20.0)
+    err1 = float(np.linalg.norm(np.asarray(ekf.position) - truth))
+    assert err1 < err0 * 0.3
+    assert err1 < 150.0
+
+
+def test_range_update_rejects_outlier() -> None:
+    """An impossible range (far outside the gate) must not corrupt the track."""
+    ekf = ConstantVelocityEKF((500.0, 0.0, 100.0), init_pos_std=20.0)
+    before = np.asarray(ekf.position).copy()
+    ekf.update_range((0.0, 0.0, 10.0), 9000.0, meas_std_m=20.0)
+    assert np.allclose(np.asarray(ekf.position), before, atol=1e-6)

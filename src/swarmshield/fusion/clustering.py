@@ -249,6 +249,26 @@ def consistent_subset(
 
 
 
+def _range_fix(dets: list[Detection]) -> tuple[tuple[float, float, float], float]:
+    """Position fix from the lowest-noise ranged detection in ``dets``.
+
+    A slant-range measurement plus the detection's own bearing ray is a
+    complete 3-D fix — no second sensor required. The std folds in range
+    noise, the along-ray lever arm of bearing noise, and a floor for
+    unmodeled error.
+    """
+    best = min(dets, key=lambda d: d.range_std_m)
+    assert best.range_m is not None
+    origin, direction = ray_from_detection(best)
+    point = origin + direction * best.range_m
+    bearing_m = best.range_m * best.bearing_std_rad * 2.0
+    std = max(3.0 * best.range_std_m, bearing_m, 10.0)
+    return (
+        (float(point[0]), float(point[1]), float(point[2])),
+        std,
+    )
+
+
 def _obs_from_cluster(
     cluster: list[int],
     detections: list[Detection],
@@ -260,6 +280,7 @@ def _obs_from_cluster(
     optical = [d for d in dets if d.sensor_kind is SensorKind.OPTICAL]
     rf = [d for d in dets if d.sensor_kind is SensorKind.RF]
     primary = optical[0] if optical else dets[0]
+    ranged = [d for d in dets if d.range_m is not None]
     position: tuple[float, float, float] | None = None
     position_std = 1e6
     if len(dets) >= 2:
@@ -270,12 +291,34 @@ def _obs_from_cluster(
                 # Two-ray fixes cannot reveal a wrong sensor pairing, and a
                 # competing ray was nearly as consistent — emit the bearing
                 # observation only rather than a likely-wrong position fix.
-                position = None
+                # A ranged member is exempt: its own ray+range is an
+                # unambiguous fix regardless of which target the other ray
+                # belongs to.
+                if ranged:
+                    position, position_std = _range_fix(ranged)
+                else:
+                    position = None
             elif len(dets) == 2:
                 # Residual pairing ambiguity is bounded by the cluster gate,
                 # so the std floor must reflect that rather than just the
-                # geometric spread of the two rays.
-                position_std = max(position_std, position_gate_m)
+                # geometric spread of the two rays. A ranged member
+                # measurement constrains the along-ray coordinate, so it
+                # can tighten — never loosen — that floor.
+                if ranged:
+                    _, range_std = _range_fix(ranged)
+                    floor = min(position_gate_m, range_std)
+                else:
+                    floor = position_gate_m
+                position_std = max(position_std, floor)
+        elif ranged:
+            # Bearings could not triangulate (near-parallel rays) but a
+            # range measurement still localizes the target on its ray.
+            position, position_std = _range_fix(ranged)
+    elif ranged:
+        # Single ranged detection: bearing + slant range is already a
+        # complete fix. Singleton clusters reach here for every residual
+        # detection, so this is what lets one range-capable sensor seed.
+        position, position_std = _range_fix(ranged)
     return Observation(
         timestamp=primary.timestamp,
         position=position,

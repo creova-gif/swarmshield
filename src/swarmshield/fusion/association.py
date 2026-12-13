@@ -100,8 +100,27 @@ def assign_detections(
         ),
     )
     cost = ang / sigma_ang
+    has_rng = np.array([d.range_m is not None for d in detections])
+    if has_rng.any():
+        # Range-capable detections add an along-ray residual term. The
+        # combined cost is the Euclidean norm of the two sigma-scaled
+        # residuals; a separate hard gate rejects pairings whose range
+        # disagrees even when the bearing happens to align.
+        det_range = np.array(
+            [d.range_m if d.range_m is not None else np.nan for d in detections]
+        )
+        det_rstd = np.array(
+            [max(d.range_std_m, 1.0) for d in detections], dtype=np.float64
+        )
+        resid = np.abs(rng - det_range[None, :])
+        sigma_r = np.hypot(det_rstd[None, :], track_std[:, None])
+        range_cost = np.where(has_rng[None, :], resid / sigma_r, 0.0)
+        cost = np.hypot(cost, range_cost)
+        range_ok = (~has_rng)[None, :] | (resid <= 4.0 * sigma_r)
+    else:
+        range_ok = np.ones_like(cost, dtype=bool)
     gate = min(4.0, max_cost)
-    valid = (horiz >= 1e-6) & (rng >= 1e-6) & (cost <= gate)
+    valid = (horiz >= 1e-6) & (rng >= 1e-6) & (cost <= gate) & range_ok
 
     if ray_gate_sigmas > 0.0:
         ce = np.cos(el)

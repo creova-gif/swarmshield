@@ -107,6 +107,9 @@ def _extra_sensors(
                 / 180.0,
                 max_range_m=float(s.get("max_range_m", 3500.0)),
                 dropout_prob=float(s.get("dropout_prob", dropout)),
+                range_noise_m=(
+                    float(s["range_noise_m"]) if "range_noise_m" in s else None
+                ),
             )
         )
     return sensors
@@ -156,8 +159,14 @@ def main() -> int:
                 "seed": sc["seed"],
                 "tier": manifest["tier"],
                 "extra_sensors": sc.get("extra_sensors", []),
+                "rf_range_noise_m": sc.get("rf_range_noise_m"),
             }
-            bench_params = {k: v for k, v in params.items() if k != "extra_sensors"}
+            bench_params = {
+                k: v
+                for k, v in params.items()
+                if k not in ("extra_sensors", "rf_range_noise_m")
+            }
+            bench_params["rf_range_noise_m"] = sc.get("rf_range_noise_m")
             subject = run_benchmark(**bench_params, extra_sensors=extra or None)
             naive = run_benchmark(
                 **bench_params,

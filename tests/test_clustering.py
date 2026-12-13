@@ -102,3 +102,39 @@ def test_associate_gates_far_observation() -> None:
     pairs = associate([(1, ekf)], [near, far])
     assert len(pairs) == 1
     assert pairs[0][1] == 0
+
+
+def test_single_ranged_detection_produces_fix() -> None:
+    """One bearing+range detection is a complete 3-D fix."""
+    target = (800.0, 400.0, 120.0)
+    sensor = (0.0, 0.0, 10.0)
+    rel = np.asarray(target) - np.asarray(sensor)
+    rng_true = float(np.linalg.norm(rel))
+    det = _det(
+        SensorKind.RF,
+        "rf-1",
+        sensor,
+        target,
+        rf_signature=True,
+        range_m=rng_true,
+        range_std_m=20.0,
+    )
+    obs = cluster_detections([det])
+    assert len(obs) == 1
+    assert obs[0].position is not None
+    pos = np.asarray(obs[0].position)
+    assert float(np.linalg.norm(pos - np.asarray(target))) < 150.0
+
+
+def test_bearing_only_single_detection_has_no_fix() -> None:
+    """Regression: without range, a singleton still emits bearing-only."""
+    det = _det(
+        SensorKind.RF,
+        "rf-1",
+        (400.0, -300.0, 15.0),
+        (800.0, 200.0, 120.0),
+        rf_signature=True,
+    )
+    obs = cluster_detections([det])
+    assert len(obs) == 1
+    assert obs[0].position is None

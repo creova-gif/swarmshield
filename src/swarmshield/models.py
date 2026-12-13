@@ -54,6 +54,12 @@ class Detection(BaseModel):
     snr_db: float = 0.0
     # 1-sigma bearing noise of this detection (radians, per axis).
     bearing_std_rad: float = Field(default=0.01, gt=0.0)
+    # Optional slant-range measurement (m) from range-capable sensors
+    # (TDOA, radar, stereo). ``None`` means bearing-only; sensors that
+    # cannot range simply never set it, keeping the pipeline's bearing
+    # path fully exercised.
+    range_m: float | None = Field(default=None, gt=0.0)
+    range_std_m: float = Field(default=0.0, ge=0.0)
 
 
 class Observation(BaseModel):

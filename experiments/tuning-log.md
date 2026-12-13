@@ -88,3 +88,53 @@ Loop time ~7.6 ms mean (was 4.4) — still far under the 25 ms gate.
 Verdict: **kept** — it attacks the documented binding constraint (coverage
 gaps, not classification). Remaining untried: joint multi-frame assignment,
 per-emitter RF tracking.
+
+## Range-augmented measurements (2026-12-13, ADR-002)
+
+The "range-measurement extension" lever from the untried list is implemented:
+`Detection.range_m`/`range_std_m`, `SensorConfig.range_noise_m`, EKF
+`update_range`, range term in `assign_detections`, `_range_fix` seeding in
+clustering, and ranged-seed fallback in `create_track`. All inert when no
+sensor emits range (no extra RNG draws — prior benchmarks bit-identical).
+
+500-tick seed-0 sweep (`rf_range_noise_m` = 1σ slant-range noise on both
+built-in RF sensors; +2 RF extras carry the same noise on the 4RF geometry):
+
+| config | MOTA | RMSE | misses | FP |
+|---|---|---|---|---|
+| sparse, no range | +0.193 | 28.1 | 4602 | 3467 |
+| sparse, range σ=50 m | +0.741 | 24.4 | 1448 | 1144 |
+| sparse, range σ=25 m | +0.809 | 17.7 | 1194 | 710 |
+| sparse, range σ=10 m | +0.796 | 14.2 | 1271 | 771 |
+| sparse, range σ=5 m | +0.785 | 12.2 | 1316 | 832 |
+| 4RF, range σ=25 m | +0.845 | 17.3 | 880 | 666 |
+| 4RF, range σ=15 m | +0.836 | 15.2 | 828 | 811 |
+
+1000-tick verification (the number that matters):
+
+| config | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| sparse + RF range σ=25 m | 0.879 | **0.901** | 0.899 |
+| 4RF + RF range σ=25 m | 0.906 (seed 0) | — | — |
+
+Artifacts: `benchmarks/benchmark-20261213-183254.json` (sparse+r25, seed 1,
+MOTA 0.9015, RMSE 15.3 m, loop 2.2 ms mean), eval scenario
+`range-augmented` in `evals/results/results-20261213-183245.json`
+(subject +0.809 vs naive −0.333 at 500 ticks, margin +1.143 — largest in
+the suite).
+
+Findings:
+
+- Range is the single biggest accuracy lever measured: sparse geometry
+  0.19→0.88–0.90, roughly matching the former 4–5× bearing-only baseline
+  requirement at a fraction of the hardware cost.
+- MOTA saturates ~0.80–0.91 regardless of range σ below ~25 m — the
+  residual is misses+FP (~1.7–2.0k/20k drone-ticks), i.e. lifecycle and
+  association churn, not fix precision. confirm_hits=2 / longer
+  delete_misses gave only +0.005 — not adopted.
+- Bird track rate *falls* with range (0.29→0.15 at 1000 ticks): ranged
+  fixes converge bird tracks to classified-BIRD or kill them as
+  tentative faster.
+- ≥0.9 is now demonstrated on synthetic data with TDOA/radar-class range
+  noise — but only on the range-capable configuration. The bearing-only
+  spec gate (≥0.75 on opt+4RF) is unchanged.

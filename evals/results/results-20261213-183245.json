@@ -1,0 +1,386 @@
+{
+  "manifest_version": 1,
+  "tier": "synthetic",
+  "ran_at": "2026-12-13T18:32:21",
+  "scenarios": [
+    {
+      "name": "baseline-swarm",
+      "params": {
+        "ticks": 500,
+        "n_drones": 20,
+        "n_birds": 10,
+        "dropout": 0.2,
+        "seed": 0,
+        "tier": "synthetic",
+        "extra_sensors": [],
+        "rf_range_noise_m": null
+      },
+      "subject": {
+        "rmse_m": 28.129194236033477,
+        "mota": 0.19289999999999996,
+        "bird_track_rate": 0.348,
+        "loop_time_ms_mean": 1.7274239999999967,
+        "loop_time_ms_p95": 1.93500000000002,
+        "components": {
+          "total_gt": 10000.0,
+          "misses": 4602.0,
+          "false_positives": 3467.0,
+          "id_switches": 2.0
+        }
+      },
+      "baseline_cluster_geometry": {
+        "rmse_m": 38.090777697321826,
+        "mota": -0.20090000000000008,
+        "bird_track_rate": 0.184,
+        "loop_time_ms_mean": 0.8088040000000022,
+        "loop_time_ms_p95": 1.023999999999925,
+        "components": {
+          "total_gt": 10000.0,
+          "misses": 8633.0,
+          "false_positives": 2993.0,
+          "id_switches": 383.0
+        }
+      },
+      "margin": {
+        "mota": 0.39380000000000004,
+        "rmse_m": 9.961583461288349,
+        "false_positives": -474.0,
+        "misses": 4031.0
+      }
+    },
+    {
+      "name": "dense-swarm",
+      "params": {
+        "ticks": 500,
+        "n_drones": 40,
+        "n_birds": 15,
+        "dropout": 0.2,
+        "seed": 11,
+        "tier": "synthetic",
+        "extra_sensors": [],
+        "rf_range_noise_m": null
+      },
+      "subject": {
+        "rmse_m": 27.19990534705404,
+        "mota": 0.2509,
+        "bird_track_rate": 0.768,
+        "loop_time_ms_mean": 3.7225699999999686,
+        "loop_time_ms_p95": 4.157999999999884,
+        "components": {
+          "total_gt": 20000.0,
+          "misses": 9442.0,
+          "false_positives": 5540.0,
+          "id_switches": 0.0
+        }
+      },
+      "baseline_cluster_geometry": {
+        "rmse_m": 38.45612247323253,
+        "mota": -0.13024999999999998,
+        "bird_track_rate": 0.404,
+        "loop_time_ms_mean": 2.145425999999981,
+        "loop_time_ms_p95": 2.5743500000000803,
+        "components": {
+          "total_gt": 20000.0,
+          "misses": 16569.0,
+          "false_positives": 4900.0,
+          "id_switches": 1136.0
+        }
+      },
+      "margin": {
+        "mota": 0.38115,
+        "rmse_m": 11.256217126178491,
+        "false_positives": -640.0,
+        "misses": 7127.0
+      }
+    },
+    {
+      "name": "bird-heavy",
+      "params": {
+        "ticks": 500,
+        "n_drones": 12,
+        "n_birds": 30,
+        "dropout": 0.2,
+        "seed": 23,
+        "tier": "synthetic",
+        "extra_sensors": [],
+        "rf_range_noise_m": null
+      },
+      "subject": {
+        "rmse_m": 25.14490975674411,
+        "mota": 0.6928333333333334,
+        "bird_track_rate": 0.434,
+        "loop_time_ms_mean": 2.1517480000000258,
+        "loop_time_ms_p95": 2.4281000000001107,
+        "components": {
+          "total_gt": 6000.0,
+          "misses": 1107.0,
+          "false_positives": 736.0,
+          "id_switches": 0.0
+        }
+      },
+      "baseline_cluster_geometry": {
+        "rmse_m": 34.804318874874,
+        "mota": -0.21599999999999997,
+        "bird_track_rate": 0.506,
+        "loop_time_ms_mean": 0.5489800000000109,
+        "loop_time_ms_p95": 0.6885499999984995,
+        "components": {
+          "total_gt": 6000.0,
+          "misses": 4125.0,
+          "false_positives": 2272.0,
+          "id_switches": 899.0
+        }
+      },
+      "margin": {
+        "mota": 0.9088333333333334,
+        "rmse_m": 9.65940911812989,
+        "false_positives": 1536.0,
+        "misses": 3018.0
+      }
+    },
+    {
+      "name": "degraded-sensors",
+      "params": {
+        "ticks": 500,
+        "n_drones": 20,
+        "n_birds": 10,
+        "dropout": 0.45,
+        "seed": 37,
+        "tier": "synthetic",
+        "extra_sensors": [],
+        "rf_range_noise_m": null
+      },
+      "subject": {
+        "rmse_m": 23.817641878400405,
+        "mota": 0.1511,
+        "bird_track_rate": 0.58,
+        "loop_time_ms_mean": 1.672336000000012,
+        "loop_time_ms_p95": 3.58520000000073,
+        "components": {
+          "total_gt": 10000.0,
+          "misses": 5458.0,
+          "false_positives": 3031.0,
+          "id_switches": 0.0
+        }
+      },
+      "baseline_cluster_geometry": {
+        "rmse_m": 34.691077182528424,
+        "mota": -0.08830000000000005,
+        "bird_track_rate": 0.294,
+        "loop_time_ms_mean": 0.46243399999995916,
+        "loop_time_ms_p95": 0.59899999999935,
+        "components": {
+          "total_gt": 10000.0,
+          "misses": 8754.0,
+          "false_positives": 1860.0,
+          "id_switches": 269.0
+        }
+      },
+      "margin": {
+        "mota": 0.23940000000000006,
+        "rmse_m": 10.87343530412802,
+        "false_positives": -1171.0,
+        "misses": 3296.0
+      }
+    },
+    {
+      "name": "sparse-quiet",
+      "params": {
+        "ticks": 500,
+        "n_drones": 6,
+        "n_birds": 3,
+        "dropout": 0.05,
+        "seed": 51,
+        "tier": "synthetic",
+        "extra_sensors": [],
+        "rf_range_noise_m": null
+      },
+      "subject": {
+        "rmse_m": 18.813346982841647,
+        "mota": 0.6553333333333333,
+        "bird_track_rate": 0.096,
+        "loop_time_ms_mean": 0.6441919999999719,
+        "loop_time_ms_p95": 0.7429999999999382,
+        "components": {
+          "total_gt": 3000.0,
+          "misses": 509.0,
+          "false_positives": 525.0,
+          "id_switches": 0.0
+        }
+      },
+      "baseline_cluster_geometry": {
+        "rmse_m": 30.620164832873122,
+        "mota": -0.17733333333333334,
+        "bird_track_rate": 0.2,
+        "loop_time_ms_mean": 0.1847939999999788,
+        "loop_time_ms_p95": 0.22599999999970422,
+        "components": {
+          "total_gt": 3000.0,
+          "misses": 1874.0,
+          "false_positives": 891.0,
+          "id_switches": 767.0
+        }
+      },
+      "margin": {
+        "mota": 0.8326666666666667,
+        "rmse_m": 11.806817850031475,
+        "false_positives": 366.0,
+        "misses": 1365.0
+      }
+    },
+    {
+      "name": "rich-geometry-4rf",
+      "params": {
+        "ticks": 500,
+        "n_drones": 20,
+        "n_birds": 10,
+        "dropout": 0.2,
+        "seed": 0,
+        "tier": "synthetic",
+        "extra_sensors": [
+          {
+            "sensor_id": "rf-3",
+            "kind": "rf",
+            "position": [
+              0.0,
+              600.0,
+              15.0
+            ],
+            "bearing_noise_deg": 1.0,
+            "max_range_m": 3500.0
+          },
+          {
+            "sensor_id": "rf-4",
+            "kind": "rf",
+            "position": [
+              600.0,
+              300.0,
+              15.0
+            ],
+            "bearing_noise_deg": 1.0,
+            "max_range_m": 3500.0
+          }
+        ],
+        "rf_range_noise_m": null
+      },
+      "subject": {
+        "rmse_m": 24.61273742729888,
+        "mota": 0.5916,
+        "bird_track_rate": 0.326,
+        "loop_time_ms_mean": 2.6707040000000184,
+        "loop_time_ms_p95": 2.918300000001039,
+        "components": {
+          "total_gt": 10000.0,
+          "misses": 2038.0,
+          "false_positives": 2045.0,
+          "id_switches": 1.0
+        }
+      },
+      "baseline_cluster_geometry": {
+        "rmse_m": 33.82281095688135,
+        "mota": -0.3154999999999999,
+        "bird_track_rate": 0.526,
+        "loop_time_ms_mean": 1.878450000000015,
+        "loop_time_ms_p95": 2.2562499999992265,
+        "components": {
+          "total_gt": 10000.0,
+          "misses": 5267.0,
+          "false_positives": 5006.0,
+          "id_switches": 2882.0
+        }
+      },
+      "margin": {
+        "mota": 0.9070999999999999,
+        "rmse_m": 9.210073529582466,
+        "false_positives": 2961.0,
+        "misses": 3229.0
+      }
+    },
+    {
+      "name": "range-augmented",
+      "params": {
+        "ticks": 500,
+        "n_drones": 20,
+        "n_birds": 10,
+        "dropout": 0.2,
+        "seed": 0,
+        "tier": "synthetic",
+        "extra_sensors": [],
+        "rf_range_noise_m": 25.0
+      },
+      "subject": {
+        "rmse_m": 17.6868230258823,
+        "mota": 0.8095,
+        "bird_track_rate": 0.29,
+        "loop_time_ms_mean": 2.3100560000001025,
+        "loop_time_ms_p95": 2.5360999999991307,
+        "components": {
+          "total_gt": 10000.0,
+          "misses": 1194.0,
+          "false_positives": 710.0,
+          "id_switches": 1.0
+        }
+      },
+      "baseline_cluster_geometry": {
+        "rmse_m": 37.61494754468317,
+        "mota": -0.3334999999999999,
+        "bird_track_rate": 0.366,
+        "loop_time_ms_mean": 0.854756000000009,
+        "loop_time_ms_p95": 1.0804999999983518,
+        "components": {
+          "total_gt": 10000.0,
+          "misses": 2832.0,
+          "false_positives": 5141.0,
+          "id_switches": 5362.0
+        }
+      },
+      "margin": {
+        "mota": 1.1429999999999998,
+        "rmse_m": 19.928124518800868,
+        "false_positives": 4431.0,
+        "misses": 1638.0
+      }
+    },
+    {
+      "name": "recorded-baseline",
+      "params": {
+        "source": "fixture",
+        "fixture": "evals/fixtures/baseline-seed0-200t.json",
+        "ticks": 200,
+        "tier": "synthetic"
+      },
+      "subject": {
+        "rmse_m": 36.674595331149966,
+        "mota": -0.15474999999999994,
+        "bird_track_rate": 0.355,
+        "loop_time_ms_mean": 1.716475000000077,
+        "loop_time_ms_p95": 1.929350000000518,
+        "components": {
+          "total_gt": 4000.0,
+          "misses": 2595.0,
+          "false_positives": 2022.0,
+          "id_switches": 2.0
+        }
+      },
+      "baseline_cluster_geometry": {
+        "rmse_m": 44.78202260459588,
+        "mota": -0.274,
+        "bird_track_rate": 0.295,
+        "loop_time_ms_mean": 0.8233649999999493,
+        "loop_time_ms_p95": 1.0039999999984062,
+        "components": {
+          "total_gt": 4000.0,
+          "misses": 3723.0,
+          "false_positives": 1329.0,
+          "id_switches": 44.0
+        }
+      },
+      "margin": {
+        "mota": 0.11925000000000008,
+        "rmse_m": 8.107427273445914,
+        "false_positives": -693.0,
+        "misses": 1128.0
+      }
+    }
+  ]
+}

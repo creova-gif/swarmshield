@@ -39,6 +39,7 @@ def run_benchmark(
     tier: str = "synthetic",
     pipeline: FusionPipeline | None = None,
     extra_sensors: list[SensorConfig] | None = None,
+    rf_range_noise_m: float | None = None,
     audit_path: Path | None = None,
 ) -> BenchmarkReport:
     """Run the full pipeline for ``ticks`` ticks and score it.
@@ -57,6 +58,7 @@ def run_benchmark(
         dt=dt,
         dropout=dropout,
         extra_sensors=extra_sensors,
+        rf_range_noise_m=rf_range_noise_m,
     )
     if pipeline is None:
         pipeline = FusionPipeline(dt=dt)

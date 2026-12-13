@@ -64,3 +64,14 @@ Dedicated `run_benchmark(ticks=1000, seed=0, extra_sensors=+2RF)`:
 - Evals: `rich-geometry-4rf` scenario subject MOTA +0.592 (500 ticks —
   shorter horizon penalizes MOTA vs. the 1000-tick acceptance run),
   margin vs. naive +0.907; artifact `evals/results/results-20261213-130133.json`
+
+## Post-sweep update (2026-12-13): range measurements change the answer
+
+The sweep concluded ≥0.9 needed ~5+ RF baselines, ≤0.5° DF, or a range
+extension "not modeled". ADR-002 models it: `Detection.range_m` with EKF
+`update_range`, association range gating, and single-sensor ranged seeding.
+Verified result — sparse opt+2RF with 25 m 1σ RF slant range reaches
+**MOTA 0.879–0.901** (seeds 0–2, 1000 ticks), i.e. range capability on the
+*existing* 3-sensor geometry beats the 5-baseline bearing-only projection.
+Full numbers in `experiments/tuning-log.md` (range section) and
+`docs/adr/002-range-augmented-measurements.md`.

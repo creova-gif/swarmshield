@@ -5,6 +5,7 @@ models:
 
 - ``update_position`` — linear position fix (e.g. triangulated multi-static fix)
 - ``update_bearing`` — nonlinear az/el bearing from a known sensor location
+- ``update_range`` — nonlinear slant range from a known sensor location
 """
 
 from __future__ import annotations
@@ -117,6 +118,36 @@ class ConstantVelocityEKF:
         except np.linalg.LinAlgError:
             return
         if maha > _INNOVATION_GATE_SIGMA**2 * 2.0:
+            return
+        self._apply(h, innovation, r, innovation_already_centered=True)
+
+    def update_range(
+        self,
+        sensor_position: tuple[float, float, float],
+        range_m: float,
+        meas_std_m: float,
+    ) -> None:
+        """EKF update from a slant-range measurement at ``sensor_position``.
+
+        ``h(x) = ||x - sensor||`` — the Jacobian is the unit line-of-sight
+        vector, so the update only constrains the along-ray direction and
+        leaves cross-range uncertainty to the bearing updates.
+        """
+        sensor = np.asarray(sensor_position, dtype=np.float64)
+        rel = self._x[:3] - sensor
+        rng = float(np.linalg.norm(rel))
+        if rng < 1e-6:
+            return
+        innovation = np.array([range_m - rng], dtype=np.float64)
+        h = np.zeros((1, STATE_DIM), dtype=np.float64)
+        h[0, :3] = rel / rng
+        r = np.array([[meas_std_m**2]], dtype=np.float64)
+        s = h @ self._p @ h.T + r
+        try:
+            maha = float(innovation @ np.linalg.solve(s, innovation))
+        except np.linalg.LinAlgError:
+            return
+        if maha > _INNOVATION_GATE_SIGMA**2:
             return
         self._apply(h, innovation, r, innovation_already_centered=True)
 

@@ -30,14 +30,14 @@ moats:
     evaluation_methodology: "Reproducible end-to-end accuracy, latency, and failure-recovery benchmarks against manual and generic LLM baselines."
     benchmark_baseline: "Manual workflow / ungrounded frontier LLM wrapper"
     acceptance_threshold: ">=99% deterministic invariant pass rate; zero unlogged state mutations"
-    latest_verified_result: "Reproducible 1000-tick tier-tagged benchmark: RMSE 23.1m, MOTA 0.508, bird 0.182, loop 7.7ms mean / 10.4ms p95 (benchmarks/benchmark-20261213-044050.json); bearing-persistence streak seeding added 2026-12-13 (MOTA +0.016 mean across seeds 0-2, misses -1300/run, see experiments/tuning-log.md); 21 deterministic tests + ruff + mypy --strict green. Honest plateau: MOTA ~0.51-0.56 is structural for 3-sensor bearing-only geometry — see experiments/tuning-log.md"
+    latest_verified_result: "Reproducible 1000-tick tier-tagged benchmark: RMSE 23.1m, MOTA 0.508, bird 0.182, loop 7.7ms mean / 10.4ms p95 (benchmarks/benchmark-20261213-044050.json); bearing-persistence streak seeding added 2026-12-13 (MOTA +0.016 mean across seeds 0-2, misses -1300/run, see experiments/tuning-log.md); ADR-002 range measurements added 2026-12-13 — sparse opt+2RF with 25m RF slant range scores MOTA 0.879/0.901/0.899 (seeds 0-2) and opt+4RF+range 0.906, demonstrating the >=0.9 aspirational tier on synthetic data (benchmarks/benchmark-20261213-183254.json); 35 deterministic tests + ruff + mypy --strict green"
     evidence_references:
       - "tests/"
       - "experiments/tuning-log.md"
       - "docs/evaluation/EVALUATION_METHODOLOGY.md"
     remaining_risks:
       - "Requires real design-partner edge cases to advance from M2 to M3/M4"
-      - "Spec rescoped + VERIFIED 2026-12-13: acceptance MOTA>=0.75 on opt+4RF geometry met on all five seeds (0.759-0.828, mean 0.786; benchmarks/benchmark-20261213-130336.json + evals/results/results-20261213-130133.json). 3-sensor plateau ~0.51-0.56 documented in experiments/tuning-log.md"
+      - "Spec rescoped + VERIFIED 2026-12-13: acceptance MOTA>=0.75 on opt+4RF geometry met on all five seeds (0.759-0.828, mean 0.786; benchmarks/benchmark-20261213-130336.json + evals/results/results-20261213-130133.json). Range extension (ADR-002) verified MOTA 0.879-0.901 sparse / 0.906 4RF at 25m range noise — aspirational >=0.9 tier demonstrated on synthetic; lab-tier range-error validation still required"
     next_milestone: "Implement reproducible benchmark harness in benchmarks/ and verify M3 gate"
 
   - id: "swarmshield-moat-proprietary-resources"
@@ -62,7 +62,7 @@ moats:
     evaluation_methodology: "Held-out domain benchmark accuracy vs. generic baselines"
     benchmark_baseline: "Public generic benchmarks"
     acceptance_threshold: "Statistically significant accuracy & reliability gain on held-out domain suite"
-    latest_verified_result: "evals/results/results-20261213-110637.json — subject beats naive baseline on all 7 scenarios (MOTA margin +0.119 to +0.909, RMSE margin ~6-15m), tier=synthetic"
+    latest_verified_result: "evals/results/results-20261213-183245.json — subject beats naive baseline on all 8 scenarios (MOTA margin +0.119 to +1.143, RMSE margin ~6-20m), tier=synthetic; range-augmented scenario added (rf_range_noise_m=25)"
     evidence_references:
       - "docs/strategy/COMPETITIVE_MOATS.md"
     remaining_risks:

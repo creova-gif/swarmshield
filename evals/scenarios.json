@@ -88,6 +88,17 @@
       ]
     },
     {
+      "name": "range-augmented",
+      "n_drones": 20,
+      "n_birds": 10,
+      "dropout": 0.2,
+      "seed": 0,
+      "ticks": 500,
+      "rationale": "Range-capability evidence: both built-in RF sensors emit 25m 1-sigma slant range (TDOA/radar-class). Sparse 3-sensor geometry with range is the cheapest path past the aspirational MOTA>=0.9 tier — pins the measurement model in the versioned suite.",
+      "source": "world",
+      "rf_range_noise_m": 25.0
+    },
+    {
       "name": "recorded-baseline",
       "source": "fixture",
       "fixture": "evals/fixtures/baseline-seed0-200t.json",

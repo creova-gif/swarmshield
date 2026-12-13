@@ -8,7 +8,8 @@
 
 ## Wave 2: MVP & Eval Gate
 - [x] Write ADR-001 in `docs/adr/` — `docs/adr/001-track-first-association.md`
-- [x] Implement core pipeline + deterministic unit/eval tests — `fusion/pipeline.py` (track-first association, residual seeding, streak seeds); 23 deterministic tests green
+- [x] Write ADR-002 in `docs/adr/` — `docs/adr/002-range-augmented-measurements.md` (optional slant-range path; verified MOTA 0.879–0.901 sparse / 0.906 4RF at 25 m RF range noise, seeds 0–2, 1000 ticks)
+- [x] Implement core pipeline + deterministic unit/eval tests — `fusion/pipeline.py` (track-first association, residual seeding, streak seeds); 35 deterministic tests green
 - [x] Verify CI workflow passes (`ruff`/`mypy` or `cargo clippy`/`test` or `go test -race`) — `.github/workflows/ci.yml`; `ruff check`, `mypy --strict`, `pytest` all green locally
 
 ## Wave 3: Launch & Design Partner Validation

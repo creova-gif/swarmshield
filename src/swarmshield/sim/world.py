@@ -73,6 +73,9 @@ class SensorConfig:
     # RF: detection range and noise.
     max_range_m: float = 3000.0
     classifier_drone_prob: float = 0.9
+    # Optional slant-range noise (m, 1-sigma). ``None`` = bearing-only
+    # sensor; when set, every detection carries ``range_m``/``range_std_m``.
+    range_noise_m: float | None = None
 
 
 class World:
@@ -88,12 +91,14 @@ class World:
         duration_s: float = 100.0,
         dropout: float = 0.2,
         extra_sensors: list[SensorConfig] | None = None,
+        rf_range_noise_m: float | None = None,
     ) -> None:
         self._rng = np.random.default_rng(seed)
         self._dt = dt
         self._duration = duration_s
         self._dropout = dropout
         self._extra_sensors = extra_sensors or []
+        self._rf_range_noise_m = rf_range_noise_m
         self.targets: list[TruthTarget] = []
         self.sensors: list[SensorConfig] = []
         self._build_world(n_drones, n_birds)
@@ -118,6 +123,7 @@ class World:
                 bearing_noise_rad=np.radians(1.0),
                 dropout_prob=self._dropout,
                 max_range_m=3500.0,
+                range_noise_m=self._rf_range_noise_m,
             ),
             SensorConfig(
                 sensor_id="rf-2",
@@ -126,6 +132,7 @@ class World:
                 bearing_noise_rad=np.radians(1.0),
                 dropout_prob=self._dropout,
                 max_range_m=3500.0,
+                range_noise_m=self._rf_range_noise_m,
             ),
         ]
         self.sensors.extend(self._extra_sensors)
@@ -271,6 +278,11 @@ class World:
         noise = self._rng.normal(0.0, sensor.bearing_noise_rad, 2)
         az_noisy = az + noise[0]
         el_noisy = float(np.clip(el + noise[1], -np.pi / 2, np.pi / 2))
+        range_m: float | None = None
+        range_std_m = 0.0
+        if sensor.range_noise_m is not None:
+            range_std_m = sensor.range_noise_m
+            range_m = max(1.0, rng + float(self._rng.normal(0.0, range_std_m)))
         if sensor.kind is SensorKind.OPTICAL:
             # Optical classifier: drones score high, birds low with overlap.
             p_drone = (
@@ -295,6 +307,8 @@ class World:
                 classifier_score=score,
                 snr_db=float(self._rng.uniform(10.0, 30.0)),
                 bearing_std_rad=sensor.bearing_noise_rad,
+                range_m=range_m,
+                range_std_m=range_std_m,
             )
         return Detection(
             sensor_id=sensor.sensor_id,
@@ -306,6 +320,8 @@ class World:
             rf_signature=True,
             snr_db=float(self._rng.uniform(5.0, 25.0)),
             bearing_std_rad=sensor.bearing_noise_rad,
+            range_m=range_m,
+            range_std_m=range_std_m,
         )
 
 

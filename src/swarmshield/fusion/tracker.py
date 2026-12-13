@@ -156,6 +156,15 @@ class MultiTracker:
                 trk.ekf.update_bearing(
                     det.sensor_position, det.azimuth, det.elevation, std
                 )
+        # Slant-range updates apply on both paths: they refine the
+        # along-ray coordinate that bearing fixes leave weakly observed.
+        for det, _std in measurements:
+            if det.range_m is not None:
+                trk.ekf.update_range(
+                    det.sensor_position,
+                    det.range_m,
+                    max(det.range_std_m, 1.0),
+                )
         for det, _std in measurements:
             self._record_evidence(trk, det)
         trk.history.append((measurements[0][0].timestamp, trk.ekf.position))
@@ -178,15 +187,29 @@ class MultiTracker:
         if obs.position is not None:
             pos = obs.position
             std = obs.position_std
-        elif obs.bearing is not None and obs.sensor_position is not None:
-            # Seed along the ray at a nominal range; a bearing-only seed
-            # carries no range at all, so the covariance must span the
-            # plausible range band for association to recover it.
-            pos = _seed_position_along_ray(obs)
-            std = self._bearing_seed_std_m
         else:
-            pos = (0.0, 0.0, 0.0)
-            std = self._init_pos_std
+            ranged = [d for d in obs.detections if d.range_m is not None]
+            if ranged:
+                # A range-capable detection localizes the target along its
+                # own ray — no triangulation needed. The best (lowest-noise)
+                # ranged detection wins; cross-range uncertainty still comes
+                # from the bearing noise, folded into the seed std.
+                best = min(ranged, key=lambda d: d.range_std_m)
+                assert best.range_m is not None
+                origin, direction = ray_from_detection(best)
+                point = origin + direction * best.range_m
+                pos = (float(point[0]), float(point[1]), float(point[2]))
+                bearing_m = best.range_m * best.bearing_std_rad * 2.0
+                std = max(3.0 * best.range_std_m, bearing_m, 10.0)
+            elif obs.bearing is not None and obs.sensor_position is not None:
+                # Seed along the ray at a nominal range; a bearing-only seed
+                # carries no range at all, so the covariance must span the
+                # plausible range band for association to recover it.
+                pos = _seed_position_along_ray(obs)
+                std = self._bearing_seed_std_m
+            else:
+                pos = (0.0, 0.0, 0.0)
+                std = self._init_pos_std
         ekf = ConstantVelocityEKF(
             pos,
             init_pos_std=max(std, 30.0),

@@ -306,7 +306,10 @@ class FusionPipeline:
             # few ticks while ghosts are never born. (Optical+RF two-ray
             # seeding with a drone-score gate was tried and reverted:
             # misses fell but ghost false positives roughly doubled.)
-            if len({d.sensor_id for d in obs.detections}) < 3:
+            # Exception: an observation containing a slant-range measurement
+            # is already a complete fix — one range-capable sensor suffices.
+            has_range = any(d.range_m is not None for d in obs.detections)
+            if len({d.sensor_id for d in obs.detections}) < 3 and not has_range:
                 continue
             # Class-consistency: an optical detection the classifier reads
             # as bird-like must not corroborate an RF fix — RF implies an
@@ -338,7 +341,8 @@ class FusionPipeline:
             ):
                 if obs.position is None:
                     continue
-                if len({d.sensor_id for d in obs.detections}) < 2:
+                has_range = any(d.range_m is not None for d in obs.detections)
+                if len({d.sensor_id for d in obs.detections}) < 2 and not has_range:
                     continue
                 if obs.rf_corroborated and 0.0 < obs.class_score < 0.45:
                     continue
