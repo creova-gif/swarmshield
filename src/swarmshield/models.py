@@ -10,7 +10,7 @@ from __future__ import annotations
 from enum import StrEnum
 
 import numpy as np
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 Vec3 = tuple[float, float, float]
 
@@ -38,6 +38,8 @@ class TrackStatus(StrEnum):
 
 
 class Detection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     """A single-sensor measurement: bearing (az/el) plus provenance."""
 
     sensor_id: str
@@ -55,6 +57,8 @@ class Detection(BaseModel):
 
 
 class Observation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     """A clustered candidate target fused from >=1 detections in one tick.
 
     ``position``/``position_std`` are set when two or more bearing rays were
@@ -76,6 +80,8 @@ class Observation(BaseModel):
 
 
 class Track(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     """Public track state emitted by the fusion pipeline."""
 
     track_id: int

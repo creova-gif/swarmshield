@@ -1,0 +1,19 @@
+# Experiment Registry
+
+Every experiment gets an entry here *before* results are claimed.
+Detailed logs live in `experiments/`.
+
+| ID | Date | Hypothesis | Method | Result | Status |
+|---|---|---|---|---|---|
+| EXP-001 | 2026-12-10 | EKF+Hungarian beats cluster-geometry baseline | `evals/run.py`, 5 scenarios | Subject MOTA margin +0.30..+0.91 | **Verified (synthetic)** |
+| EXP-002 | 2026-12-12 | Track-first association fixes ghost intersections | pipeline refactor + benchmarks | MOTA −0.84 → ~0.49; loop 17.8→~4 ms | **Verified (synthetic)** |
+| EXP-003 | 2026-12-12 | Gate/knob tuning closes MOTA gap | 8-knob sweep, seeds 0–2 | Plateau ~0.49–0.54; all deltas within seed noise | **Negative result** — see `experiments/tuning-log.md` |
+| EXP-004 | 2026-12-12 | Optical+RF two-ray seeding (score-gated) improves coverage | seed-gate relaxation, seeds 0–1 | Misses −740 but FP +2000; MOTA worse both seeds | **Negative result** — reverted |
+| EXP-005 | TBD | JPDA/MHF resolves close-pair track churn | — | — | Proposed |
+| EXP-006 | TBD | RF emitter fingerprinting restores per-emitter identity | — | — | Proposed (needs RF signature model in sim) |
+
+## Rules
+
+- Negative results are recorded with the same rigor as positive ones.
+- Synthetic-tier results never advance a moat gate past M3 without a
+  lab/pilot-tier replication.

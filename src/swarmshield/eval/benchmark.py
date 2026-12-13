@@ -55,9 +55,12 @@ def run_benchmark(
 
     for _ in range(ticks):
         t, detections, truth = world.step()
-        start = time.perf_counter()
+        # CPU time, not wall time: the loop is single-threaded and
+        # CPU-bound, and process time excludes scheduling delays from
+        # unrelated load on a shared machine.
+        start = time.process_time()
         tracks = pipeline.process(detections)
-        elapsed_ms = (time.perf_counter() - start) * 1000.0
+        elapsed_ms = (time.process_time() - start) * 1000.0
         loop_times.append(elapsed_ms)
 
         drone_truth = {

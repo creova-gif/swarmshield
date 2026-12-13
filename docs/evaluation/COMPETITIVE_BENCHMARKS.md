@@ -1,0 +1,36 @@
+# Competitive Benchmarks
+
+All results tier-tagged. **Nothing below is a production or pilot
+measurement.**
+
+## Internal baselines
+
+| Baseline | What it measures | Latest result |
+|---|---|---|
+| Naive cluster-geometry tracker (`evals/run.py`) | Value of temporal tracking vs. same-tick geometry only | Subject beats it on all 5 scenarios: MOTA margin +0.300 to +0.912 (`evals/results/results-20261212-185028.json`) |
+| First working baseline (2026-12-10, `benchmarks/benchmark-20261210-101003.json`) | Progress of the fusion kernel itself | RMSE 51.2→22.3 m; MOTA −0.84→0.486; loop 17.8→4.4 ms mean |
+
+## Current verified numbers (seed 0, 1000 ticks, dropout 0.2)
+
+| Metric | Value | Artifact |
+|---|---|---|
+| RMSE | 22.3 m | `benchmarks/benchmark-20261212-184415.json` |
+| MOTA | 0.486 (0.518 / 0.541 on seeds 1 / 2) | same |
+| Bird track rate | 0.167 | same |
+| Loop time | 4.4 ms mean / 6.2 ms p95 | same |
+| Spec target | MOTA ≥0.9, loop <50 ms | **MOTA not met — structural plateau documented in `experiments/tuning-log.md`** |
+
+## External baselines — not yet established
+
+No competitor product has been benchmarked head-to-head. Claims like
+"better than Dedrone" would be fabrication at this stage and are
+prohibited. Head-to-head evaluation requires either a licensed competitor
+product or published benchmark data — queued behind design-partner and
+lab-tier work.
+
+## Regression gates
+
+`tests/test_benchmark.py` enforces: RMSE <45 m, misses <4500,
+FP <3000, bird rate <0.75, loop <25 ms mean (300-tick smoke run).
+Thresholds are floors, not targets — do not tighten them to hide
+regressions or loosen them without an ADR.

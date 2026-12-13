@@ -40,18 +40,17 @@ _MEAS_STD_BY_KIND = {
 }
 
 
-def _rays_approach_within(
+def _ray_approach_ok(
     origins_a: FloatArray,
     dirs_a: FloatArray,
     origins_b: FloatArray,
     dirs_b: FloatArray,
     gate_m: float,
 ) -> NDArray[np.bool_]:
-    """(B,) mask: each B-ray approaches some A-ray within ``gate_m``.
+    """(A, B) matrix: A-ray and B-ray approach within ``gate_m``.
 
     Vectorized ``ray_approach``: same skew-ray closed form, same exclusions
-    (parallel rays or closest approach behind either sensor), reduced over
-    the held-ray axis so a track's ray set gates each candidate at once.
+    (parallel rays or closest approach behind either sensor).
     """
     w = origins_a[:, None, :] - origins_b[None, :, :]
     a = np.einsum("ij,ij->i", dirs_a, dirs_a)[:, None]
@@ -66,7 +65,25 @@ def _rays_approach_within(
     p1 = origins_a[:, None, :] + s[..., None] * dirs_a[:, None, :]
     p2 = origins_b[None, :, :] + t[..., None] * dirs_b[None, :, :]
     gap = np.linalg.norm(p1 - p2, axis=-1) * 0.5
-    ok = (np.abs(denom) >= 1e-12) & (s > 0.0) & (t > 0.0) & (gap <= gate_m)
+    return np.asarray(
+        (np.abs(denom) >= 1e-12) & (s > 0.0) & (t > 0.0) & (gap <= gate_m),
+        dtype=np.bool_,
+    )
+
+
+def _rays_approach_within(
+    origins_a: FloatArray,
+    dirs_a: FloatArray,
+    origins_b: FloatArray,
+    dirs_b: FloatArray,
+    gate_m: float,
+) -> NDArray[np.bool_]:
+    """(B,) mask: each B-ray approaches some A-ray within ``gate_m``.
+
+    Reduced over the held-ray axis so a track's ray set gates each
+    candidate at once.
+    """
+    ok = _ray_approach_ok(origins_a, dirs_a, origins_b, dirs_b, gate_m)
     return np.asarray(ok.any(axis=0), dtype=np.bool_)
 
 
@@ -142,15 +159,23 @@ class FusionPipeline:
                 eligible = np.ones((len(trackers), len(dets)), dtype=bool)
                 det_o = np.array([r[0] for r in det_rays])
                 det_d = np.array([r[1] for r in det_rays])
-                for ri, (tid, _e) in enumerate(trackers):
-                    held = track_rays[tid]
-                    if not held:
-                        continue
-                    held_o = np.array([r[0] for r in held])
-                    held_d = np.array([r[1] for r in held])
-                    eligible[ri, :] = _rays_approach_within(
-                        held_o, held_d, det_o, det_d, self._ray_chain_gate_m
-                    )
+                # Batch the ray-chain gate: one (held-rays x dets)
+                # computation for all tracks, then a per-track
+                # any-reduction — a Python call per track rebuilds the
+                # same einsums and dominated loop time.
+                flat = [
+                    (ri, ray)
+                    for ri, (tid, _e) in enumerate(trackers)
+                    for ray in track_rays[tid]
+                ]
+                owner = np.array([ri for ri, _r in flat])
+                held_o = np.array([r[0] for _ri, r in flat])
+                held_d = np.array([r[1] for _ri, r in flat])
+                ok = _ray_approach_ok(
+                    held_o, held_d, det_o, det_d, self._ray_chain_gate_m
+                )
+                for ri in np.unique(owner):
+                    eligible[ri, :] = ok[owner == ri].any(axis=0)
             for track_id, det_idx, _cost in assign_detections(
                 trackers, dets, meas_std_rad=std, eligible=eligible
             ):

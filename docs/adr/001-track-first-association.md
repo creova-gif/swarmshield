@@ -66,11 +66,12 @@ geometry**:
   persistently disagree with the filter by many sigmas.
 - **Loop cost:** solved — `assign_detections` and the ray-chain
   eligibility check are vectorized over track x detection / held-ray x
-  detection matrices; measured 2.0 ms mean / 2.5 ms p95 per tick
-  (100 ms budget), down from 292 ms.
-- Verified on `benchmarks/benchmark-20261212-183923.json`
-  (tier=synthetic): RMSE 23.7 m, MOTA 0.513, misses 6178, FP 3567,
-  bird-track rate 0.18 (baseline was RMSE 51.2, MOTA -0.84,
+  detection matrices; measured 5.8 ms CPU mean / 8.5 ms p95 per tick
+  (100 ms budget), down from 292 ms. Timing is `time.process_time` —
+  wall-clock flakes under unrelated machine load.
+- Verified on `benchmarks/benchmark-20261212-230413.json`
+  (tier=synthetic): RMSE 22.3 m, MOTA 0.486, misses 6964, FP 3315,
+  bird-track rate 0.17 (baseline was RMSE 51.2, MOTA -0.84,
   misses 19459, FP 17399). Versioned eval suite (`evals/`, 5 pinned
   scenarios) shows MOTA margin +0.26 to +0.87 over a naive
   cluster-geometry baseline.
