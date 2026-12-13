@@ -29,7 +29,10 @@ sensor drivers ──► Detection[] ──► FusionPipeline.process()
   eligibility, correspondence clustering, multi-target lifecycle.
 - `src/swarmshield/eval/` — RMSE / MOTA / bird-track-rate / loop-time
   harness; `evals/` versioned scenario suite vs. naive baseline.
-- 18 deterministic tests; ruff + mypy --strict clean; CI wired.
+- `src/swarmshield/drivers/` — `DetectionSource` protocol + JSONL replay
+  driver (`dump_detection_ticks`/`JsonlDetectionSource`), the ingestion
+  boundary real sensor drivers will implement.
+- 26 deterministic tests; ruff + mypy --strict clean; CI wired.
 
 ## What does NOT exist yet (do not claim otherwise)
 

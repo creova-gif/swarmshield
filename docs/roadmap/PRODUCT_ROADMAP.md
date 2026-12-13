@@ -16,7 +16,7 @@ under current geometry; spec rescope required (see PROJECT_SPEC.md note).
 
 ## Phase 1 — Real observability
 
-- [ ] One real sensor driver (RF DF array preferred — feeds the core moat)
+- [ ] One real sensor driver (RF DF array preferred — feeds the core moat); `DetectionSource` protocol + JSONL replay driver landed (`src/swarmshield/drivers/`)
 - [ ] `tier: lab` scenarios in `evals/` with recorded noise
 - [ ] Lab-tier benchmark replication of synthetic results
 
