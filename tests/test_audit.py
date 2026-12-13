@@ -36,7 +36,7 @@ def test_chain_verifies(tmp_path: Path) -> None:
         log.observe(1, [_track(1, TrackStatus.CONFIRMED, TargetClass.DRONE)])
         log.observe(2, [])
     assert verify_log(path) == 4
-    events = [json.loads(l)["event"] for l in path.read_text().splitlines()]
+    events = [json.loads(line)["event"] for line in path.read_text().splitlines()]
     assert events == [
         "track_birth",
         "track_confirmed",

@@ -23,8 +23,8 @@ fast tentative death, no-fix pruning, duplicate merging.
 
 ## Benchmark (synthetic tier)
 
-Reproducible: `PYTHONPATH=src python -c "from swarmshield.eval.benchmark import run_benchmark; run_benchmark()"`
-(1000 ticks, 20 drones / 10 birds, dropout 0.2, seed 0). Latest artifact:
+Reproducible: `swarmshield bench` (1000 ticks, 20 drones / 10 birds,
+dropout 0.2, seed 0). Latest artifact:
 [`benchmarks/benchmark-20261213-044050.json`](benchmarks/benchmark-20261213-044050.json).
 
 | metric | first baseline (2026-12-10) | current |
@@ -41,6 +41,20 @@ a naive cluster-geometry baseline — subject MOTA margin +0.12 to +0.91
 (`evals/results/results-20261213-110637.json`). Run with
 `PYTHONPATH=src python evals/run.py`.
 
+## CLI
+
+`pip install -e .` installs the `swarmshield` command:
+
+- `swarmshield bench [--ticks N --drones N --seed N --audit FILE]` — run the
+  pipeline in simulation, print + persist a tier-tagged report; `--audit`
+  writes a hash-chained track-history log.
+- `swarmshield record --out FILE [--ticks N]` — record a sim stream to a
+  `swarmshield-fixture/1` JSON file.
+- `swarmshield replay FILE` — score the pipeline on a recorded fixture
+  (report tier comes from the fixture; lab data can't be mislabeled).
+- `swarmshield verify FILE` — verify a hash-chained audit log (detects any
+  tamper, deletion, or reorder).
+
 Known gap: coverage churn — ~33% of drone-ticks have no track within the 75 m
 match gate, dominated by track death/reseed cycles when drones fly inside each
 other's association gates. MOTA ~0.5 is a structural plateau for this
@@ -49,6 +63,5 @@ MOTA target needs either a richer sensor mix or a rescoped threshold.
 
 ## Development
 
-Python 3.12+, `pip install -e .` (numpy, scipy, pydantic). Gates:
-`ruff check src tests`, `mypy --strict src/`, `pytest` — all wired in
-`.github/workflows/ci.yml`.
+Python 3.12+, `pip install -e ".[dev]"` (numpy, scipy, pydantic). Gates:
+`ruff check`, `mypy`, `pytest` — all wired in `.github/workflows/ci.yml`.

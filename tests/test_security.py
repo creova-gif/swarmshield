@@ -81,7 +81,7 @@ def test_untrusted_models_reject_extra_fields() -> None:
     with pytest.raises(ValidationError):
         Detection(**{**_detection().model_dump(), "injected": 1})
     with pytest.raises(ValidationError):
-        Observation(timestamp=0.0, injected=True)
+        Observation(timestamp=0.0, injected=True)  # type: ignore[call-arg]
     with pytest.raises(ValidationError):
         Track(
             track_id=1,
@@ -96,7 +96,7 @@ def test_untrusted_models_reject_extra_fields() -> None:
             rf_evidence=0.5,
             optical_evidence=0.5,
             last_update=0.0,
-            injected="x",
+            injected="x",  # type: ignore[call-arg]
         )
 
 
