@@ -4,7 +4,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from swarmshield.fusion.pipeline import FusionPipeline
-from swarmshield.models import TargetClass, Track
+from swarmshield.models import Detection, SensorKind, TargetClass, Track
 from swarmshield.sim.world import World
 
 
@@ -58,3 +58,42 @@ def test_determinism() -> None:
         return out
 
     assert run() == run()
+
+
+def _det(sensor_id: str, az: float, el: float = 0.0) -> Detection:
+    return Detection(
+        sensor_id=sensor_id,
+        sensor_kind=SensorKind.RF,
+        timestamp=0.0,
+        sensor_position=(0.0, 0.0, 0.0),
+        azimuth=az,
+        elevation=el,
+        bearing_std_rad=0.02,
+    )
+
+
+def test_streak_detection_requires_persistence() -> None:
+    pipe = FusionPipeline(
+        streak_window=4, streak_min_hits=3, streak_gate_sigmas=2.5
+    )
+    persistent = _det("rf-1", 0.5)
+    transient = _det("rf-1", -0.8)
+    # 3 history ticks: persistent ray present each time, transient once.
+    for i in range(3):
+        pipe._resid_hist.append(
+            {
+                "rf-1": [persistent]
+                + ([_det("rf-1", -0.8 + 0.001 * i)] if i == 0 else []),
+                "rf-2": [_det("rf-2", 1.1)],
+            }
+        )
+    streaks = pipe._streak_detections([persistent, transient, _det("rf-2", 1.1)])
+    assert persistent in streaks
+    assert transient not in streaks
+    # rf-2 ray: only 3 history hits + current = 4 >= 3 -> streak member.
+    assert any(d.sensor_id == "rf-2" for d in streaks)
+
+
+def test_streak_detection_empty_history() -> None:
+    pipe = FusionPipeline(streak_min_hits=3)
+    assert pipe._streak_detections([_det("rf-1", 0.0)]) == []
