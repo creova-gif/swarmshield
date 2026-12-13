@@ -1,0 +1,14 @@
+{
+  "ticks": 1000,
+  "rmse_m": 51.16405770513125,
+  "mota": -0.8429,
+  "bird_track_rate": 0.172,
+  "loop_time_ms_mean": 17.795493453828385,
+  "loop_time_ms_p95": 39.60357675678097,
+  "components": {
+    "total_gt": 20000.0,
+    "misses": 19459.0,
+    "false_positives": 17399.0,
+    "id_switches": 0.0
+  }
+}

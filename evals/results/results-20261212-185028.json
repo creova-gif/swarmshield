@@ -1,0 +1,222 @@
+{
+  "manifest_version": 1,
+  "tier": "synthetic",
+  "ran_at": "2026-12-12T18:50:03",
+  "scenarios": [
+    {
+      "name": "baseline-swarm",
+      "params": {
+        "ticks": 500,
+        "n_drones": 20,
+        "n_birds": 10,
+        "dropout": 0.2,
+        "seed": 0,
+        "tier": "synthetic"
+      },
+      "subject": {
+        "rmse_m": 27.6989695694589,
+        "mota": 0.24119999999999997,
+        "bird_track_rate": 0.326,
+        "loop_time_ms_mean": 1.8164409099972545,
+        "loop_time_ms_p95": 2.244954499985851,
+        "components": {
+          "total_gt": 10000.0,
+          "misses": 4986.0,
+          "false_positives": 2601.0,
+          "id_switches": 1.0
+        }
+      },
+      "baseline_cluster_geometry": {
+        "rmse_m": 38.090777697321826,
+        "mota": -0.20090000000000008,
+        "bird_track_rate": 0.184,
+        "loop_time_ms_mean": 0.7907668179977918,
+        "loop_time_ms_p95": 0.9992476000434177,
+        "components": {
+          "total_gt": 10000.0,
+          "misses": 8633.0,
+          "false_positives": 2993.0,
+          "id_switches": 383.0
+        }
+      },
+      "margin": {
+        "mota": 0.44210000000000005,
+        "rmse_m": 10.391808127862927,
+        "false_positives": 392.0,
+        "misses": 3647.0
+      }
+    },
+    {
+      "name": "dense-swarm",
+      "params": {
+        "ticks": 500,
+        "n_drones": 40,
+        "n_birds": 15,
+        "dropout": 0.2,
+        "seed": 11,
+        "tier": "synthetic"
+      },
+      "subject": {
+        "rmse_m": 26.641172568828086,
+        "mota": 0.23695,
+        "bird_track_rate": 0.432,
+        "loop_time_ms_mean": 8.667470483994293,
+        "loop_time_ms_p95": 17.80363545002492,
+        "components": {
+          "total_gt": 20000.0,
+          "misses": 10457.0,
+          "false_positives": 4804.0,
+          "id_switches": 0.0
+        }
+      },
+      "baseline_cluster_geometry": {
+        "rmse_m": 38.45612247323253,
+        "mota": -0.13024999999999998,
+        "bird_track_rate": 0.404,
+        "loop_time_ms_mean": 2.200427557993862,
+        "loop_time_ms_p95": 2.792321149888721,
+        "components": {
+          "total_gt": 20000.0,
+          "misses": 16569.0,
+          "false_positives": 4900.0,
+          "id_switches": 1136.0
+        }
+      },
+      "margin": {
+        "mota": 0.36719999999999997,
+        "rmse_m": 11.814949904404447,
+        "false_positives": 96.0,
+        "misses": 6112.0
+      }
+    },
+    {
+      "name": "bird-heavy",
+      "params": {
+        "ticks": 500,
+        "n_drones": 12,
+        "n_birds": 30,
+        "dropout": 0.2,
+        "seed": 23,
+        "tier": "synthetic"
+      },
+      "subject": {
+        "rmse_m": 25.797599875042284,
+        "mota": 0.696,
+        "bird_track_rate": 0.436,
+        "loop_time_ms_mean": 1.5793185760003325,
+        "loop_time_ms_p95": 2.2089815498816265,
+        "components": {
+          "total_gt": 6000.0,
+          "misses": 1150.0,
+          "false_positives": 674.0,
+          "id_switches": 0.0
+        }
+      },
+      "baseline_cluster_geometry": {
+        "rmse_m": 34.804318874874,
+        "mota": -0.21599999999999997,
+        "bird_track_rate": 0.506,
+        "loop_time_ms_mean": 0.5374316699935662,
+        "loop_time_ms_p95": 0.7766458500668705,
+        "components": {
+          "total_gt": 6000.0,
+          "misses": 4125.0,
+          "false_positives": 2272.0,
+          "id_switches": 899.0
+        }
+      },
+      "margin": {
+        "mota": 0.9119999999999999,
+        "rmse_m": 9.006718999831715,
+        "false_positives": 1598.0,
+        "misses": 2975.0
+      }
+    },
+    {
+      "name": "degraded-sensors",
+      "params": {
+        "ticks": 500,
+        "n_drones": 20,
+        "n_birds": 10,
+        "dropout": 0.45,
+        "seed": 37,
+        "tier": "synthetic"
+      },
+      "subject": {
+        "rmse_m": 25.47492025709415,
+        "mota": 0.2116,
+        "bird_track_rate": 0.39,
+        "loop_time_ms_mean": 2.6793364159989324,
+        "loop_time_ms_p95": 5.425354799990597,
+        "components": {
+          "total_gt": 10000.0,
+          "misses": 5431.0,
+          "false_positives": 2452.0,
+          "id_switches": 1.0
+        }
+      },
+      "baseline_cluster_geometry": {
+        "rmse_m": 34.691077182528424,
+        "mota": -0.08830000000000005,
+        "bird_track_rate": 0.294,
+        "loop_time_ms_mean": 0.8583363519983322,
+        "loop_time_ms_p95": 1.8929791498862838,
+        "components": {
+          "total_gt": 10000.0,
+          "misses": 8754.0,
+          "false_positives": 1860.0,
+          "id_switches": 269.0
+        }
+      },
+      "margin": {
+        "mota": 0.29990000000000006,
+        "rmse_m": 9.216156925434273,
+        "false_positives": -592.0,
+        "misses": 3323.0
+      }
+    },
+    {
+      "name": "sparse-quiet",
+      "params": {
+        "ticks": 500,
+        "n_drones": 6,
+        "n_birds": 3,
+        "dropout": 0.05,
+        "seed": 51,
+        "tier": "synthetic"
+      },
+      "subject": {
+        "rmse_m": 23.427039988268934,
+        "mota": 0.6723333333333333,
+        "bird_track_rate": 0.096,
+        "loop_time_ms_mean": 6.585981846003051,
+        "loop_time_ms_p95": 21.88131285008694,
+        "components": {
+          "total_gt": 3000.0,
+          "misses": 583.0,
+          "false_positives": 400.0,
+          "id_switches": 0.0
+        }
+      },
+      "baseline_cluster_geometry": {
+        "rmse_m": 30.620164832873122,
+        "mota": -0.17733333333333334,
+        "bird_track_rate": 0.2,
+        "loop_time_ms_mean": 0.890596491999986,
+        "loop_time_ms_p95": 2.3022601000206984,
+        "components": {
+          "total_gt": 3000.0,
+          "misses": 1874.0,
+          "false_positives": 891.0,
+          "id_switches": 767.0
+        }
+      },
+      "margin": {
+        "mota": 0.8496666666666667,
+        "rmse_m": 7.193124844604188,
+        "false_positives": 491.0,
+        "misses": 1291.0
+      }
+    }
+  ]
+}

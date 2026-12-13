@@ -1,0 +1,65 @@
+# Experiment Log — Fusion Tuning & Coverage Analysis
+
+All runs: `World(n_drones=20, n_birds=10, dropout=0.2, dt=0.1)`, `FusionPipeline(dt=0.1)`,
+1000 ticks unless noted, metrics via `EvalAccumulator` (MATCH_GATE_M = 75 m).
+Tier: **synthetic**. Deterministic per seed (verified: identical repeat runs).
+
+## Verified baselines (current code)
+
+| seed | MOTA | RMSE (m) | bird rate | misses | FP |
+|------|------|----------|-----------|--------|-----|
+| 0    | 0.486 | 22.3 | 0.167 | 6964 | 3315 |
+| 1    | 0.518 | 22.0 | 0.117 | 7751 | 1885 |
+| 2    | 0.541 | 20.6 | 0.201 | 6558 | 2619 |
+
+Benchmark artifact: `benchmarks/benchmark-20261212-184415.json` (seed 0, 1000 ticks,
+loop 4.4 ms mean / 6.2 ms p95 — well under the 25 ms gate).
+
+## Parameter sweeps (seed 0, 1000 ticks) — all within noise of baseline
+
+| knob | values tried | result |
+|------|--------------|--------|
+| `ray_gate_sigmas` (perpendicular ray gate) | 3.0 / 3.5 / 4.0 / 8.0 | 3.5 best (+0.061 vs 8.0); 3.0/4.0 ≈ tie. **Kept 3.5** |
+| `position_gate_m` | 60 / 120 | 60 better (−0.013 vs +0.061 MOTA delta earlier). **Kept 60** |
+| `ray_chain_gate_m` | 60 / 100 | 60 better (−0.045 vs −0.125). **Kept 60** |
+| `merge_gate_m` | 0 / 15 / 30 / 60 / 120 | Non-monotonic (30→0.521, 15→0.474 on seed 0) but **does not replicate on seed 1** (120→0.518 vs 30→0.509). Seed noise — **kept 120** |
+| `no_fix_delete_ticks` | 15 / 30 / 45 | 30 best (0.466 / 0.486 / 0.485). **Kept 30** |
+| `confirm_hits` | 2 / 3 | tie (0.483 vs 0.486). **Kept 3** |
+| `fix_residual_gate_m` | 100 / 150 / 250 | 150 best (0.416 / 0.486 / 0.449). **Kept 150** |
+| `pair_gate_m` (residual clustering) | 60 / 75 | Seed-0 gain (0.507) does **not** replicate: seed1 0.507 vs 0.518 baseline, seed2 identical. **Kept 75** |
+| output tentative tracks | on / off | 0.483 vs 0.486 — slightly worse (FP up). **Kept off** |
+| `_meas_std` from `bearing_std_rad` | on / off | **Kept on**: 0.486 vs 0.448 on seed 0 |
+| two-ray / two-sensor seeding | tried earlier | Reverted — ghost flood (FP ~4000). Birds emit no RF but drone↔drone RF pairing ambiguity is unresolvable at seed time |
+
+## Coverage diagnosis (seed 0, 1000 ticks)
+
+- 20 000 drone-frames total. Covered (DRONE track ≤75 m): 13 165 (66 %).
+- Misclassified-but-covered: **0**. Uncovered with *no* track of any class/status within 75 m: 6 658.
+- Including TENTATIVE tracks changes almost nothing (only ~177 near-frames are tentative).
+- **Misses are coverage gaps, not classification or output-filtering losses.**
+- Per-drone cover@75m ranges 0.20–1.00. Worst drones (d05, d06, d08, d13, d14) show high
+  track churn: nearest track_id changes every few ticks — tracks die and reseed rather
+  than holding identity. Mean drone-pair separation <120 m is ~1 pair/tick; sub-100 m
+  approaches occur (d5–d13 min 32 m), inside association gates.
+- Optical FOV coverage is **not** the discriminator: poorly covered drones d06/d14 have
+  ~100 % FOV coverage; well-covered d09 has only 29 %.
+
+## Interpretation (honest)
+
+MOTA ~0.49–0.54 is a **structural plateau** for this sensor geometry, not a tuning
+deficit: 3 bearing-only sensors (1 optical @0.25°, 2 RF @1.0°), 20 % per-sensor
+dropout, 20 drones in a compressed swarm at 0.4–2.5 km. RF cross-range noise alone is
+~30 m per ray at 1.5 km; when two drones fall inside each other's association gates,
+Hungarian assignment swaps or corrupts both tracks, producing the observed churn.
+The MOTA ≥0.9 spec target is **not reachable** with this geometry; it should be
+re-scoped (more RF baselines, narrower swarm, or range-bearing sensors) or the spec
+amended. All knob sweeps above are documented so the plateau is not re-litigated.
+
+## Next levers (not yet tried)
+
+- Joint multi-frame assignment / track-oriented MHT for close drone pairs.
+- RF+RF two-ray seeding gated by temporal consistency (tentative tracks that must
+  re-fix within N ticks) — earlier attempt flooded ghosts; needs a stricter
+  confirmation rule.
+- Per-detection identity-free RF clustering across ticks (RF rays have no per-emitter
+  ID, so emitter tracking is itself a research problem — see RESEARCH_AGENDA).

@@ -1,0 +1,52 @@
+{
+  "manifest_version": 1,
+  "tier": "synthetic",
+  "description": "Versioned eval scenarios for SwarmShield fusion. Each entry pins world-generation parameters and seed so results are reproducible. Edge cases target the failure modes named in ADR-001: ghost intersections, bird clutter, sensor dropout, and dense multi-target geometry.",
+  "scenarios": [
+    {
+      "name": "baseline-swarm",
+      "n_drones": 20,
+      "n_birds": 10,
+      "dropout": 0.2,
+      "seed": 0,
+      "ticks": 500,
+      "rationale": "Canonical scenario; matches benchmarks/ configuration."
+    },
+    {
+      "name": "dense-swarm",
+      "n_drones": 40,
+      "n_birds": 15,
+      "dropout": 0.2,
+      "seed": 11,
+      "ticks": 500,
+      "rationale": "Double swarm density — stresses ray-chain correspondence and merge logic."
+    },
+    {
+      "name": "bird-heavy",
+      "n_drones": 12,
+      "n_birds": 30,
+      "dropout": 0.2,
+      "seed": 23,
+      "ticks": 500,
+      "rationale": "Clutter-dominated — stresses bird-track suppression and class consistency."
+    },
+    {
+      "name": "degraded-sensors",
+      "n_drones": 20,
+      "n_birds": 10,
+      "dropout": 0.45,
+      "seed": 37,
+      "ticks": 500,
+      "rationale": "Nearly half of detections dropped — stresses coasting and re-acquisition."
+    },
+    {
+      "name": "sparse-quiet",
+      "n_drones": 6,
+      "n_birds": 3,
+      "dropout": 0.05,
+      "seed": 51,
+      "ticks": 500,
+      "rationale": "Easy regime floor — regressions here indicate a broken invariant, not tuning."
+    }
+  ]
+}
