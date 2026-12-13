@@ -12,7 +12,7 @@ import numpy as np
 from swarmshield.eval.metrics import EvalAccumulator, FrameRecord
 from swarmshield.fusion.pipeline import FusionPipeline
 from swarmshield.models import TargetClass
-from swarmshield.sim.world import World
+from swarmshield.sim.world import SensorConfig, World
 
 
 @dataclass(frozen=True)
@@ -37,6 +37,7 @@ def run_benchmark(
     dt: float = 0.1,
     tier: str = "synthetic",
     pipeline: FusionPipeline | None = None,
+    extra_sensors: list[SensorConfig] | None = None,
 ) -> BenchmarkReport:
     """Run the full pipeline for ``ticks`` ticks and score it.
 
@@ -46,7 +47,12 @@ def run_benchmark(
     builds the default ``FusionPipeline``.
     """
     world = World(
-        n_drones=n_drones, n_birds=n_birds, seed=seed, dt=dt, dropout=dropout
+        n_drones=n_drones,
+        n_birds=n_birds,
+        seed=seed,
+        dt=dt,
+        dropout=dropout,
+        extra_sensors=extra_sensors,
     )
     if pipeline is None:
         pipeline = FusionPipeline(dt=dt)

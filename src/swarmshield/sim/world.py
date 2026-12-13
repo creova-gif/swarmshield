@@ -87,11 +87,13 @@ class World:
         dt: float = 0.1,
         duration_s: float = 100.0,
         dropout: float = 0.2,
+        extra_sensors: list[SensorConfig] | None = None,
     ) -> None:
         self._rng = np.random.default_rng(seed)
         self._dt = dt
         self._duration = duration_s
         self._dropout = dropout
+        self._extra_sensors = extra_sensors or []
         self.targets: list[TruthTarget] = []
         self.sensors: list[SensorConfig] = []
         self._build_world(n_drones, n_birds)
@@ -126,6 +128,7 @@ class World:
                 max_range_m=3500.0,
             ),
         ]
+        self.sensors.extend(self._extra_sensors)
         self._spawn_drones(n_drones)
         self._spawn_birds(n_birds)
 
