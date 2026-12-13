@@ -29,7 +29,7 @@ customer interviews yet — treat share/positioning claims as hypotheses.
   calibrated hardware, RF fingerprint libraries, and field data.
 - No radar modality at all; RF here is bearing-only DF, not pulse-Doppler.
 - MOTA ~0.5 on sparse 3-sensor geometry; rescoped acceptance ≥0.75 on
-  opt+4RF **verified 0.759–0.828 across seeds** (synthetic) — accuracy story still
+  opt+4RF **verified 0.759–0.828 across seeds 0–4, mean 0.786** (synthetic) — accuracy story still
   unproven on lab tier.
 - No protocol integrations (ASTM F3411/OpenCDS drone ID), no C2 output.
 

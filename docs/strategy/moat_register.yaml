@@ -37,7 +37,7 @@ moats:
       - "docs/evaluation/EVALUATION_METHODOLOGY.md"
     remaining_risks:
       - "Requires real design-partner edge cases to advance from M2 to M3/M4"
-      - "Spec rescoped + VERIFIED 2026-12-13: acceptance MOTA>=0.75 on opt+4RF geometry met on all seeds (0.759/0.795/0.828, mean 0.794; benchmarks/benchmark-20261213-130336.json + evals/results/results-20261213-130133.json). 3-sensor plateau ~0.51-0.56 documented in experiments/tuning-log.md"
+      - "Spec rescoped + VERIFIED 2026-12-13: acceptance MOTA>=0.75 on opt+4RF geometry met on all five seeds (0.759-0.828, mean 0.786; benchmarks/benchmark-20261213-130336.json + evals/results/results-20261213-130133.json). 3-sensor plateau ~0.51-0.56 documented in experiments/tuning-log.md"
     next_milestone: "Implement reproducible benchmark harness in benchmarks/ and verify M3 gate"
 
   - id: "swarmshield-moat-proprietary-resources"

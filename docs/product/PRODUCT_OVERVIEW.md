@@ -40,7 +40,7 @@ sensor drivers ──► Detection[] ──► FusionPipeline.process()
 - UI of any kind.
 - Lab/pilot tier data; all results are `tier: synthetic`.
 - Rescoped acceptance MOTA ≥0.75 on opt+4RF geometry — **verified**
-  0.759/0.795/0.828 across seeds 0–2 (mean 0.794) on dedicated
+  0.759–0.828 across seeds 0–4 (mean 0.786) on dedicated
   1000-tick runs (`benchmarks/benchmark-20261213-130336.json` seed 0);
   see `experiments/geometry-sweep.md`.
 

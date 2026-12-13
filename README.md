@@ -60,7 +60,7 @@ match gate, dominated by track death/reseed cycles when drones fly inside each
 other's association gates. MOTA ~0.5 is a structural plateau for this
 3-bearing-sensor geometry (see `experiments/tuning-log.md`). Spec rescoped
 2026-12-13: acceptance is MOTA ≥0.75 on optical + 4 RF baselines —
-**verified 0.759/0.795/0.828 across seeds 0–2** on dedicated
+**verified 0.759–0.828 (mean 0.786) across seeds 0–4** on dedicated
 1000-tick runs (`benchmarks/benchmark-20261213-130336.json` seed 0);
 ≥0.9 remains aspirational for 5+ RF or ≤0.5° DF precision.
 
