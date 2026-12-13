@@ -78,7 +78,7 @@ moats:
     associated_capabilities:
       - "STRIDE threat model and security-by-design controls"
       - "Exportable, portable customer data and honest benchmark reporting"
-    implementation_status: "Threat model and security policy established; runtime controls in progress"
+    implementation_status: "Threat model + security policy + landed runtime controls: extra=forbid on untrusted models, secret scan, tamper-evident track-history audit log"
     research_dependencies: []
     code_locations:
       - "docs/THREAT_MODEL.md"
@@ -89,10 +89,10 @@ moats:
     evaluation_methodology: "Automated security/invariant test suite and threat-model control coverage"
     benchmark_baseline: "Unverified startup MVP"
     acceptance_threshold: "100% critical/high STRIDE mitigations covered by automated tests"
-    latest_verified_result: "STRIDE threat model documented; runtime hardening queued in TASKS.md"
+    latest_verified_result: "7 automated invariant tests green: secret-pattern scan over tracked files, extra-field rejection + field bounds on Detection/Observation/Track, hash-chained audit log verify/tamper/delete (tests/test_security.py, tests/test_audit.py)"
     evidence_references:
       - "docs/THREAT_MODEL.md"
       - "SECURITY.md"
     remaining_risks:
       - "Requires independent security review prior to M4 commercial launch"
-    next_milestone: "Automate security invariant tests and secret-redaction checks in CI"
+    next_milestone: "Independent security review prior to M4; extend audit log to operator-facing track history export"

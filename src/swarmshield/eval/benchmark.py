@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+from swarmshield.audit import TrackAuditLog
 from swarmshield.eval.metrics import EvalAccumulator, FrameRecord
 from swarmshield.fusion.pipeline import FusionPipeline
 from swarmshield.models import TargetClass
@@ -38,13 +39,16 @@ def run_benchmark(
     tier: str = "synthetic",
     pipeline: FusionPipeline | None = None,
     extra_sensors: list[SensorConfig] | None = None,
+    audit_path: Path | None = None,
 ) -> BenchmarkReport:
     """Run the full pipeline for ``ticks`` ticks and score it.
 
     ``tier`` tags the result environment (``synthetic``/``laboratory``/
     ``pilot``/``production``) per docs/evaluation/EVALUATION_METHODOLOGY.md.
     ``pipeline`` injects a comparator processor for eval runs; ``None``
-    builds the default ``FusionPipeline``.
+    builds the default ``FusionPipeline``. ``audit_path`` writes a
+    hash-chained track-history log alongside the run (tamper-evident —
+    ``audit.verify_log`` detects any later mutation).
     """
     world = World(
         n_drones=n_drones,
@@ -58,8 +62,9 @@ def run_benchmark(
         pipeline = FusionPipeline(dt=dt)
     acc = EvalAccumulator()
     loop_times: list[float] = []
+    audit = TrackAuditLog(audit_path) if audit_path is not None else None
 
-    for _ in range(ticks):
+    for tick, _ in enumerate(range(ticks)):
         t, detections, truth = world.step()
         # CPU time, not wall time: the loop is single-threaded and
         # CPU-bound, and process time excludes scheduling delays from
@@ -68,6 +73,8 @@ def run_benchmark(
         tracks = pipeline.process(detections)
         elapsed_ms = (time.process_time() - start) * 1000.0
         loop_times.append(elapsed_ms)
+        if audit is not None:
+            audit.observe(tick, tracks)
 
         drone_truth = {
             tid: pos
@@ -87,6 +94,8 @@ def run_benchmark(
             )
         )
 
+    if audit is not None:
+        audit.close()
     times = np.asarray(loop_times, dtype=np.float64)
     report = BenchmarkReport(
         ticks=ticks,
