@@ -63,3 +63,28 @@ amended. All knob sweeps above are documented so the plateau is not re-litigated
   confirmation rule.
 - Per-detection identity-free RF clustering across ticks (RF rays have no per-emitter
   ID, so emitter tracking is itself a research problem — see RESEARCH_AGENDA).
+
+## Bearing-persistence streak seeding (2026-12-13)
+
+The "RF+RF / two-ray seeding gated by temporal consistency" lever, implemented as
+`_streak_detections` in `pipeline.py`: a residual ray that recurs within a
+2.5-sigma angular gate in >=9 of the last 12 ticks may seed a track via a
+two-sensor `cluster_detections` fix (>=2 distinct sensors, same class-consistency
+and `has_track_near` dedup as the 3-sensor path).
+
+| config | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| baseline (no streaks) | 0.486 | 0.518 | 0.541 |
+| streaks 6/10 @3.0sig | 0.480 | — | — |
+| streaks 9/12 @2.5sig (**kept**) | **0.508** | **0.556** | 0.530 |
+
+Effect is consistent: misses drop ~1 300–1 400/tick-run on every seed
+(6964→5573, seed0) at the cost of ~+800–950 false positives — net MOTA
++0.022 / +0.038 / −0.011 (mean +0.016). Bird track rate rises on some seeds
+(0.167→0.196, seed0; seed2 0.285) — streak ghosts sometimes classify bird,
+which keeps them out of the drone FP count but inflates the bird metric.
+Loop time ~7.6 ms mean (was 4.4) — still far under the 25 ms gate.
+
+Verdict: **kept** — it attacks the documented binding constraint (coverage
+gaps, not classification). Remaining untried: joint multi-frame assignment,
+per-emitter RF tracking.

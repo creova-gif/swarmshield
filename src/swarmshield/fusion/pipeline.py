@@ -108,9 +108,9 @@ class FusionPipeline:
         bearing_meas_std_rad: float = 0.01,
         ray_chain_gate_m: float = 60.0,
         fix_residual_gate_m: float = 150.0,
-        streak_window: int = 10,
-        streak_min_hits: int = 6,
-        streak_gate_sigmas: float = 3.0,
+        streak_window: int = 12,
+        streak_min_hits: int = 9,
+        streak_gate_sigmas: float = 2.5,
     ) -> None:
         self._tracker = MultiTracker(
             dt=dt,

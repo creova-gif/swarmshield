@@ -1,0 +1,15 @@
+{
+  "ticks": 1000,
+  "tier": "synthetic",
+  "rmse_m": 23.111054027249676,
+  "mota": 0.5081,
+  "bird_track_rate": 0.182,
+  "loop_time_ms_mean": 7.7286119999999885,
+  "loop_time_ms_p95": 10.419150000000464,
+  "components": {
+    "total_gt": 20000.0,
+    "misses": 5573.0,
+    "false_positives": 4263.0,
+    "id_switches": 2.0
+  }
+}

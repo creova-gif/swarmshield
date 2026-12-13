@@ -17,27 +17,28 @@ detections to EKF track predictions; tracks triangulate their own rays, so
 geometric ghosting cannot occur after birth. Correspondence-set clustering
 (`fusion/clustering.py`) runs only on residual detections to seed new tracks
 (3-sensor fix required); bearing-persistence streaks additionally seed
-bearing-only tracks from residual rays that recur across contiguous ticks. Lifecycle rules (`fusion/tracker.py`) kill ghosts:
+tracks from residual rays that recur across >=9 of the last 12 ticks —
+the temporal gate that makes a two-sensor fix safe to birth. Lifecycle rules (`fusion/tracker.py`) kill ghosts:
 fast tentative death, no-fix pruning, duplicate merging.
 
 ## Benchmark (synthetic tier)
 
 Reproducible: `PYTHONPATH=src python -c "from swarmshield.eval.benchmark import run_benchmark; run_benchmark()"`
 (1000 ticks, 20 drones / 10 birds, dropout 0.2, seed 0). Latest artifact:
-[`benchmarks/benchmark-20261212-184415.json`](benchmarks/benchmark-20261212-184415.json).
+[`benchmarks/benchmark-20261213-044050.json`](benchmarks/benchmark-20261213-044050.json).
 
 | metric | first baseline (2026-12-10) | current |
 |--------|-----------------|---------|
-| RMSE | 51.2 m | 22.3 m |
-| MOTA | -0.84 | 0.486 (0.52–0.54 on seeds 1–2) |
-| misses / 20000 | 19459 | 6964 |
-| false positives | 17399 | 3315 |
-| bird track rate | — | 0.17 |
-| loop time mean / p95 | 17.8 ms | 4.4 / 6.2 ms |
+| RMSE | 51.2 m | 23.1 m |
+| MOTA | -0.84 | 0.508 (0.53–0.56 on seeds 1–2) |
+| misses / 20000 | 19459 | 5573 |
+| false positives | 17399 | 4263 |
+| bird track rate | — | 0.18 |
+| loop time mean / p95 | 17.8 ms | 7.7 / 10.4 ms |
 
-Versioned eval suite (`evals/`): five manifest-pinned scenarios scored against
-a naive cluster-geometry baseline — subject MOTA margin +0.30 to +0.91
-(`evals/results/results-20261212-185028.json`). Run with
+Versioned eval suite (`evals/`): six manifest-pinned scenarios scored against
+a naive cluster-geometry baseline — subject MOTA margin +0.12 to +0.91
+(`evals/results/results-20261213-094232.json`). Run with
 `PYTHONPATH=src python evals/run.py`.
 
 Known gap: coverage churn — ~33% of drone-ticks have no track within the 75 m

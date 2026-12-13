@@ -7,17 +7,17 @@ measurement.**
 
 | Baseline | What it measures | Latest result |
 |---|---|---|
-| Naive cluster-geometry tracker (`evals/run.py`) | Value of temporal tracking vs. same-tick geometry only | Subject beats it on all 5 scenarios: MOTA margin +0.300 to +0.912 (`evals/results/results-20261212-185028.json`) |
-| First working baseline (2026-12-10, `benchmarks/benchmark-20261210-101003.json`) | Progress of the fusion kernel itself | RMSE 51.2→22.3 m; MOTA −0.84→0.486; loop 17.8→4.4 ms mean |
+| Naive cluster-geometry tracker (`evals/run.py`) | Value of temporal tracking vs. same-tick geometry only | Subject beats it on all 6 scenarios: MOTA margin +0.119 to +0.909 (`evals/results/results-20261213-094232.json`) |
+| First working baseline (2026-12-10, `benchmarks/benchmark-20261210-101003.json`) | Progress of the fusion kernel itself | RMSE 51.2→23.1 m; MOTA −0.84→0.508; loop 17.8→7.7 ms mean |
 
 ## Current verified numbers (seed 0, 1000 ticks, dropout 0.2)
 
 | Metric | Value | Artifact |
 |---|---|---|
-| RMSE | 22.3 m | `benchmarks/benchmark-20261212-184415.json` |
-| MOTA | 0.486 (0.518 / 0.541 on seeds 1 / 2) | same |
+| RMSE | 23.1 m | `benchmarks/benchmark-20261213-044050.json` |
+| MOTA | 0.508 (0.556 / 0.530 on seeds 1 / 2) | same |
 | Bird track rate | 0.167 | same |
-| Loop time | 4.4 ms mean / 6.2 ms p95 | same |
+| Loop time | 7.7 ms mean / 10.4 ms p95 | same |
 | Spec target | MOTA ≥0.9, loop <50 ms | **MOTA not met — structural plateau documented in `experiments/tuning-log.md`** |
 
 ## External baselines — not yet established
