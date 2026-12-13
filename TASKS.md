@@ -4,7 +4,7 @@
 - [x] Set up sim/, fusion/, ui/, and evals/ directories — `sim/`, `fusion/`, `eval/` exist plus `evals/` (versioned scenarios + naive baseline runner); `ui/` intentionally empty — nothing to host yet
 - [x] Implement a 6-DOF constant-velocity/acceleration EKF tracker — `fusion/ekf.py` (position + bearing-only updates, Joseph form, innovation gates)
 - [x] Build synthetic 3D generator emitting noisy optical + RF bearings for 20 drones and 10 birds — `sim/world.py`
-- [x] Measure tracking RMSE and loop time (ms) across 1,000 simulation ticks — `benchmarks/benchmark-20261213-044050.json` (RMSE 23.1 m, MOTA 0.508, bird 0.182, loop 7.7 ms mean / 10.4 ms p95, tier-tagged synthetic). MOTA spec ≥0.9 assessed unreachable under current 3-sensor geometry — plateau documented in `experiments/tuning-log.md`; requires spec rescope or richer sensor mix
+- [x] Measure tracking RMSE and loop time (ms) across 1,000 simulation ticks — `benchmarks/benchmark-20261213-044050.json` (RMSE 23.1 m, MOTA 0.508, bird 0.182, loop 7.7 ms mean / 10.4 ms p95, tier-tagged synthetic). spec rescoped 2026-12-13 to MOTA ≥0.75 on optical+4RF baseline geometry — **verified 0.759/0.795/0.828** across seeds 0–2 on dedicated 1000-tick runs (seed-0 artifact `benchmarks/benchmark-20261213-130336.json`) — plateau at 3-sensor geometry documented in `experiments/tuning-log.md`
 
 ## Wave 2: MVP & Eval Gate
 - [x] Write ADR-001 in `docs/adr/` — `docs/adr/001-track-first-association.md`

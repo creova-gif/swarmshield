@@ -52,3 +52,15 @@ identical row bit-for-bit (0.759 / 20.1 / 2515 / 2307 / 0.169).
   bearing-only end to end).
 - If the hardware stays 3-sensor, amend the spec threshold to ~0.50-0.55 —
   the current plateau is reproducible and documented.
+
+## Acceptance verification (2026-12-13, post-respec)
+
+Respec approved: acceptance = MOTA ≥0.75 on optical + 4 RF baselines.
+Dedicated `run_benchmark(ticks=1000, seed=0, extra_sensors=+2RF)`:
+
+- **MOTA 0.7589 / 0.7951 / 0.8280** (seeds 0/1/2, mean 0.794) — **passes ≥0.75 on all three seeds**; seed 0 is the thin one (+0.009)
+- RMSE 20.1 m, bird track rate 0.169, loop 9.9 ms mean / 13.8 ms p95
+- Artifact: `benchmarks/benchmark-20261213-130336.json`
+- Evals: `rich-geometry-4rf` scenario subject MOTA +0.592 (500 ticks —
+  shorter horizon penalizes MOTA vs. the 1000-tick acceptance run),
+  margin vs. naive +0.907; artifact `evals/results/results-20261213-130133.json`

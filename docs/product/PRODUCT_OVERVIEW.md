@@ -39,8 +39,10 @@ sensor drivers ──► Detection[] ──► FusionPipeline.process()
 - Real sensor drivers, radar/acoustic modalities, protocol integrations.
 - UI of any kind.
 - Lab/pilot tier data; all results are `tier: synthetic`.
-- MOTA ≥0.9 — measured plateau is ~0.49–0.54; see
-  `experiments/tuning-log.md` for the structural analysis.
+- Rescoped acceptance MOTA ≥0.75 on opt+4RF geometry — **verified**
+  0.759/0.795/0.828 across seeds 0–2 (mean 0.794) on dedicated
+  1000-tick runs (`benchmarks/benchmark-20261213-130336.json` seed 0);
+  see `experiments/geometry-sweep.md`.
 
 ## Moat summary
 

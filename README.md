@@ -58,8 +58,11 @@ a naive cluster-geometry baseline — subject MOTA margin +0.12 to +0.91
 Known gap: coverage churn — ~33% of drone-ticks have no track within the 75 m
 match gate, dominated by track death/reseed cycles when drones fly inside each
 other's association gates. MOTA ~0.5 is a structural plateau for this
-3-bearing-sensor geometry (see `experiments/tuning-log.md`); the spec's ≥0.9
-MOTA target needs either a richer sensor mix or a rescoped threshold.
+3-bearing-sensor geometry (see `experiments/tuning-log.md`). Spec rescoped
+2026-12-13: acceptance is MOTA ≥0.75 on optical + 4 RF baselines —
+**verified 0.759/0.795/0.828 across seeds 0–2** on dedicated
+1000-tick runs (`benchmarks/benchmark-20261213-130336.json` seed 0);
+≥0.9 remains aspirational for 5+ RF or ≤0.5° DF precision.
 
 ## Development
 

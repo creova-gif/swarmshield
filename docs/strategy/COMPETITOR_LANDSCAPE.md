@@ -28,7 +28,9 @@ customer interviews yet — treat share/positioning claims as hypotheses.
 - No real sensor drivers yet — everything is synthetic. Incumbents have
   calibrated hardware, RF fingerprint libraries, and field data.
 - No radar modality at all; RF here is bearing-only DF, not pulse-Doppler.
-- MOTA ~0.5 synthetic vs. spec ≥0.9 — accuracy story is unproven.
+- MOTA ~0.5 on sparse 3-sensor geometry; rescoped acceptance ≥0.75 on
+  opt+4RF **verified 0.759–0.828 across seeds** (synthetic) — accuracy story still
+  unproven on lab tier.
 - No protocol integrations (ASTM F3411/OpenCDS drone ID), no C2 output.
 
 ## Replication timeline (see MOAT.md §Competitor Replication Challenge)

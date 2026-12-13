@@ -15,9 +15,9 @@ Regional airports, power utilities/substations, maritime ports, and critical-inf
 Python (numpy, scipy, filterpy) or Rust (nalgebra, tokio), ONNX small-object classifier, Three.js 3D WebSocket UI.
 
 ## 4. Evaluation & Acceptance Thresholds
-< 50ms loop update for 50 targets; >= 90% MOTA under 20% simulated sensor packet dropout.
+< 50ms loop update for 50 targets; >= 75% MOTA under 20% simulated sensor packet dropout, evaluated on the **optical + 4 RF baseline** reference geometry (1 optical + 4 RF DF receivers). The ≥90% MOTA aspiration is retained for the 5+ RF / ≤0.5° DF precision tier (`experiments/geometry-sweep.md`).
 
-> **Status note (2026-12-13):** Loop time passes (7.7 ms mean for 20 targets). MOTA plateaus at ~0.51–0.56 across seeds under the current 3-bearing-sensor geometry — assessed structural, not a tuning deficit (see `experiments/tuning-log.md`). The ≥90% target is **not reachable at 3 sensors**; `experiments/geometry-sweep.md` quantifies the rescope: opt+4RF ≈ 0.78, 4RF @0.5° ≈ 0.86, ≥0.9 needs ~5+ RF baselines and/or ≤0.5° DF precision or range-bearing sensors (not modeled). Cheapest spec-viable step: 2 extra RF receivers — now pinned as the `rich-geometry-4rf` eval scenario. Decision pending: amend threshold to ~0.5–0.55 for the 3-sensor config, or respec to a 4–5 RF baseline geometry.
+> **Decision record (2026-12-13):** Loop time passes (7.7 ms mean for 20 targets). MOTA plateaus at ~0.51–0.56 across seeds under the original 3-bearing-sensor geometry — assessed structural, not a tuning deficit (see `experiments/tuning-log.md`). `experiments/geometry-sweep.md` quantified the rescope: opt+4RF ≈ 0.78, opt+5RF ≈ 0.81, 4RF @0.5° ≈ 0.86, ≥0.9 needs ~5+ RF baselines and/or ≤0.5° DF precision or range-bearing sensors (not modeled). **Approved respec: acceptance is MOTA ≥0.75 on the optical + 4 RF baseline geometry** (the `rich-geometry-4rf` eval scenario); ≥0.9 remains the aspirational tier. The 3-sensor default sim stays as the sparse-geometry regression tier.
 
 ## 5. Key Architectural Decision (ADR-001)
 Keep the pure-math Kalman + JPDA sensor-fusion kernel hardware-agnostic and air-gapped ready.

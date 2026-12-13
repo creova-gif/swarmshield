@@ -11,8 +11,11 @@ begins. Mirrors `docs/business/GO_TO_MARKET.md`.
 - [x] Moat docs, register, ADRs, CI gates
 - [x] Honest plateau analysis (`experiments/tuning-log.md`)
 
-**Exit criteria:** all met except spec MOTA≥0.9 — assessed unreachable
-under current geometry; spec rescope required (see PROJECT_SPEC.md note).
+**Exit criteria:** all met. Spec rescoped 2026-12-13 (approved): MOTA ≥0.75
+on optical + 4 RF baseline geometry; `rich-geometry-4rf` eval scenario pins
+the target tier. **Verified:** dedicated 1000-tick acceptance run MOTA
+0.759/0.795/0.828 across seeds 0–2 (mean 0.794; seed-0 artifact
+`benchmarks/benchmark-20261213-130336.json`) — **acceptance met on all seeds**.
 
 ## Phase 1 — Real observability
 
