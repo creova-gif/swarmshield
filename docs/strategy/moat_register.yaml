@@ -62,7 +62,7 @@ moats:
     evaluation_methodology: "Held-out domain benchmark accuracy vs. generic baselines"
     benchmark_baseline: "Public generic benchmarks"
     acceptance_threshold: "Statistically significant accuracy & reliability gain on held-out domain suite"
-    latest_verified_result: "evals/results/results-20261213-094232.json — subject beats naive baseline on all 6 scenarios (MOTA margin +0.119 to +0.909, RMSE margin ~6-15m), tier=synthetic"
+    latest_verified_result: "evals/results/results-20261213-110637.json — subject beats naive baseline on all 7 scenarios (MOTA margin +0.119 to +0.909, RMSE margin ~6-15m), tier=synthetic"
     evidence_references:
       - "docs/strategy/COMPETITIVE_MOATS.md"
     remaining_risks:

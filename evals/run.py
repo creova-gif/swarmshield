@@ -21,12 +21,15 @@ import time
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from swarmshield.eval.benchmark import BenchmarkReport, run_benchmark
 from swarmshield.eval.replay import load_fixture, run_fixture
 from swarmshield.fusion.clustering import cluster_detections
-from swarmshield.models import Detection, TargetClass, Track, TrackStatus
+from swarmshield.models import Detection, SensorKind, TargetClass, Track, TrackStatus
+from swarmshield.sim.world import SensorConfig
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
 MANIFEST = Path(__file__).resolve().parent / "scenarios.json"
@@ -84,6 +87,31 @@ def _report_payload(report: BenchmarkReport) -> dict[str, Any]:
     }
 
 
+def _extra_sensors(
+    spec: list[dict[str, Any]], *, dropout: float
+) -> list[SensorConfig]:
+    """Build ``SensorConfig``s from a scenario's ``extra_sensors`` entries."""
+    sensors: list[SensorConfig] = []
+    for i, s in enumerate(spec):
+        sensors.append(
+            SensorConfig(
+                sensor_id=s.get("sensor_id", f"extra-{i + 1}"),
+                kind=SensorKind(s.get("kind", "rf")),
+                position=(
+                    float(s["position"][0]),
+                    float(s["position"][1]),
+                    float(s["position"][2]),
+                ),
+                bearing_noise_rad=float(s.get("bearing_noise_deg", 1.0))
+                * np.pi
+                / 180.0,
+                max_range_m=float(s.get("max_range_m", 3500.0)),
+                dropout_prob=float(s.get("dropout_prob", dropout)),
+            )
+        )
+    return sensors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scenario", help="run only the named scenario")
@@ -117,6 +145,9 @@ def main() -> int:
             subject = run_fixture(fixture)
             naive = run_fixture(fixture, pipeline=ClusterGeometryBaseline())
         else:
+            extra = _extra_sensors(
+                sc.get("extra_sensors", []), dropout=float(sc["dropout"])
+            )
             params = {
                 "ticks": sc["ticks"],
                 "n_drones": sc["n_drones"],
@@ -124,9 +155,15 @@ def main() -> int:
                 "dropout": sc["dropout"],
                 "seed": sc["seed"],
                 "tier": manifest["tier"],
+                "extra_sensors": sc.get("extra_sensors", []),
             }
-            subject = run_benchmark(**params)
-            naive = run_benchmark(**params, pipeline=ClusterGeometryBaseline())
+            bench_params = {k: v for k, v in params.items() if k != "extra_sensors"}
+            subject = run_benchmark(**bench_params, extra_sensors=extra or None)
+            naive = run_benchmark(
+                **bench_params,
+                pipeline=ClusterGeometryBaseline(),
+                extra_sensors=extra or None,
+            )
         row = {
             "name": sc["name"],
             "params": params,

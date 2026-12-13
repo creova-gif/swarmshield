@@ -54,6 +54,40 @@
       "source": "world"
     },
     {
+      "name": "rich-geometry-4rf",
+      "n_drones": 20,
+      "n_birds": 10,
+      "dropout": 0.2,
+      "seed": 0,
+      "ticks": 500,
+      "rationale": "Rescope evidence (experiments/geometry-sweep.md): +2 spread RF baselines is the cheapest step toward the MOTA>=0.9 spec gate \u2014 pins the 4-RF geometry in the versioned suite.",
+      "source": "world",
+      "extra_sensors": [
+        {
+          "sensor_id": "rf-3",
+          "kind": "rf",
+          "position": [
+            0.0,
+            600.0,
+            15.0
+          ],
+          "bearing_noise_deg": 1.0,
+          "max_range_m": 3500.0
+        },
+        {
+          "sensor_id": "rf-4",
+          "kind": "rf",
+          "position": [
+            600.0,
+            300.0,
+            15.0
+          ],
+          "bearing_noise_deg": 1.0,
+          "max_range_m": 3500.0
+        }
+      ]
+    },
+    {
       "name": "recorded-baseline",
       "source": "fixture",
       "fixture": "evals/fixtures/baseline-seed0-200t.json",

@@ -36,9 +36,9 @@ Reproducible: `PYTHONPATH=src python -c "from swarmshield.eval.benchmark import 
 | bird track rate | — | 0.18 |
 | loop time mean / p95 | 17.8 ms | 7.7 / 10.4 ms |
 
-Versioned eval suite (`evals/`): six manifest-pinned scenarios scored against
+Versioned eval suite (`evals/`): seven manifest-pinned scenarios scored against
 a naive cluster-geometry baseline — subject MOTA margin +0.12 to +0.91
-(`evals/results/results-20261213-094232.json`). Run with
+(`evals/results/results-20261213-110637.json`). Run with
 `PYTHONPATH=src python evals/run.py`.
 
 Known gap: coverage churn — ~33% of drone-ticks have no track within the 75 m
