@@ -112,10 +112,13 @@ built-in RF sensors; +2 RF extras carry the same noise on the 4RF geometry):
 
 1000-tick verification (the number that matters):
 
-| config | seed 0 | seed 1 | seed 2 |
-|---|---|---|---|
-| sparse + RF range σ=25 m | 0.879 | **0.901** | 0.899 |
-| 4RF + RF range σ=25 m | 0.906 (seed 0) | — | — |
+| config | seed 0 | seed 1 | seed 2 | seeds 3–4 |
+|---|---|---|---|---|
+| sparse + RF range σ=25 m | 0.879 | **0.901** | 0.899 | 0.894 / 0.882 |
+| 4RF + RF range σ=25 m | 0.906 | — | — | — |
+
+Five-seed mean for sparse+r25: **0.891** — within ~0.01 of the ≥0.9 tier;
+only seed 1 clears it outright.
 
 Artifacts: `benchmarks/benchmark-20261213-183254.json` (sparse+r25, seed 1,
 MOTA 0.9015, RMSE 15.3 m, loop 2.2 ms mean), eval scenario
@@ -135,6 +138,7 @@ Findings:
 - Bird track rate *falls* with range (0.29→0.15 at 1000 ticks): ranged
   fixes converge bird tracks to classified-BIRD or kill them as
   tentative faster.
-- ≥0.9 is now demonstrated on synthetic data with TDOA/radar-class range
-  noise — but only on the range-capable configuration. The bearing-only
+- ≥0.9 is *approached* on synthetic data with TDOA/radar-class range
+  noise (five-seed mean 0.891, best seed 0.902) — only on the
+  range-capable configuration. The bearing-only
   spec gate (≥0.75 on opt+4RF) is unchanged.

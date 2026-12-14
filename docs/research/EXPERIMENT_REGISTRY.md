@@ -9,6 +9,7 @@ Detailed logs live in `experiments/`.
 | EXP-002 | 2026-12-12 | Track-first association fixes ghost intersections | pipeline refactor + benchmarks | MOTA −0.84 → ~0.49; loop 17.8→~4 ms | **Verified (synthetic)** |
 | EXP-003 | 2026-12-12 | Gate/knob tuning closes MOTA gap | 8-knob sweep, seeds 0–2 | Plateau ~0.49–0.54; all deltas within seed noise | **Negative result** — see `experiments/tuning-log.md` |
 | EXP-004 | 2026-12-12 | Optical+RF two-ray seeding (score-gated) improves coverage | seed-gate relaxation, seeds 0–1 | Misses −740 but FP +2000; MOTA worse both seeds | **Negative result** — reverted |
+| EXP-007 | 2026-12-13 | Slant-range measurements break the bearing-only observability plateau | ADR-002 range path; σ sweep 5–50 m; 5 seeds × 1000 ticks | Sparse opt+2RF MOTA 0.879–0.901 (mean 0.891); 4RF+range 0.906; RMSE ~15 m | **Verified (synthetic)** — approaches ≥0.9 tier; lab-tier range-error validation pending |
 | EXP-005 | TBD | JPDA/MHF resolves close-pair track churn | — | — | Proposed |
 | EXP-006 | TBD | RF emitter fingerprinting restores per-emitter identity | — | — | Proposed (needs RF signature model in sim) |
 

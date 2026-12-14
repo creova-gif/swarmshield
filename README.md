@@ -40,9 +40,9 @@ dropout 0.2, seed 0). Latest artifact:
 | bird track rate | — | 0.18 |
 | loop time mean / p95 | 17.8 ms | 7.7 / 10.4 ms |
 
-Versioned eval suite (`evals/`): seven manifest-pinned scenarios scored against
-a naive cluster-geometry baseline — subject MOTA margin +0.12 to +0.91
-(`evals/results/results-20261213-110637.json`). Run with
+Versioned eval suite (`evals/`): eight manifest-pinned scenarios scored against
+a naive cluster-geometry baseline — subject MOTA margin +0.12 to +1.14
+(`evals/results/results-20261213-183245.json`). Run with
 `PYTHONPATH=src python evals/run.py`.
 
 ## CLI
@@ -67,8 +67,8 @@ other's association gates. MOTA ~0.5 is a structural plateau for this
 **verified 0.759–0.828 (mean 0.786) across seeds 0–4** on dedicated
 1000-tick runs (`benchmarks/benchmark-20261213-130336.json` seed 0);
 ≥0.9 remains aspirational for 5+ RF or ≤0.5° DF precision — **and is now
-demonstrated on synthetic data via the range path**: opt+2RF with 25 m
-slant-range noise scores MOTA 0.879 / 0.901 / 0.899 across seeds 0–2
+approached on synthetic data via the range path**: opt+2RF with 25 m
+slant-range noise scores MOTA 0.879–0.901 (mean 0.891) across seeds 0–4
 (1000 ticks, `benchmarks/benchmark-20261213-183254.json`).
 
 ## Development

@@ -19,7 +19,7 @@ measurement.**
 | Bird track rate | 0.167 | same |
 | Loop time | 7.7 ms mean / 10.4 ms p95 | same |
 | Spec target (bearing-only opt+4RF) | MOTA ≥0.75, loop <50 ms | **Met** — 0.759–0.828 across seeds 0–4 (mean 0.786), artifact `benchmarks/benchmark-20261213-130336.json` |
-| Aspirational tier (range-capable) | MOTA ≥0.9 | **Met on synthetic** — sparse opt+2RF with 25 m RF slant range: 0.879 / 0.901 / 0.899 (seeds 0–2); 4RF+range 0.906. Artifact `benchmarks/benchmark-20261213-183254.json`; ADR-002 |
+| Aspirational tier (range-capable) | MOTA ≥0.9 | **Approached on synthetic** (mean 0.891, best seed 0.902) — sparse opt+2RF with 25 m RF slant range: 0.879–0.901, mean 0.891 (seeds 0–4); 4RF+range 0.906. Artifact `benchmarks/benchmark-20261213-183254.json`; ADR-002 |
 
 ## External baselines — not yet established
 

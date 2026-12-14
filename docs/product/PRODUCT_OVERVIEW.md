@@ -45,8 +45,9 @@ sensor drivers ──► Detection[] ──► FusionPipeline.process()
   see `experiments/geometry-sweep.md`.
 - Optional slant-range measurement path (ADR-002): `Detection.range_m`,
   EKF `update_range`, range-gated association, single-sensor ranged
-  seeding. Verified MOTA 0.879–0.901 on the sparse geometry with 25 m
-  RF range noise — the ≥0.9 aspirational tier on synthetic data
+  seeding. Verified MOTA 0.879–0.901 (mean 0.891, seeds 0–4) on the sparse geometry with 25 m
+  RF range noise — approaching the ≥0.9 aspirational tier on synthetic
+  data (five-seed mean 0.891, best seed 0.902)
   (`benchmarks/benchmark-20261213-183254.json`).
 
 ## Moat summary

@@ -97,3 +97,46 @@ def test_streak_detection_requires_persistence() -> None:
 def test_streak_detection_empty_history() -> None:
     pipe = FusionPipeline(streak_min_hits=3)
     assert pipe._streak_detections([_det("rf-1", 0.0)]) == []
+
+
+def test_range_sensors_seed_and_track() -> None:
+    """Ranged RF detections localize targets without multi-ray fixes.
+
+    With ``rf_range_noise_m`` set, every RF detection carries slant range,
+    so even a lone RF detection is a complete fix — tracks should appear
+    and converge well below the bearing-only error floor.
+    """
+    world = World(
+        n_drones=5, n_birds=2, seed=3, dropout=0.1, rf_range_noise_m=25.0
+    )
+    drone_ids = {
+        tgt.target_id for tgt in world.targets
+        if tgt.target_class is TargetClass.DRONE
+    }
+    pipeline = FusionPipeline(dt=0.1)
+    best_err = float("inf")
+    for _ in range(200):
+        _t, dets, truth = world.step()
+        tracks = pipeline.process(dets)
+        drone_positions = [
+            np.asarray(truth[tid]) for tid in drone_ids if tid in truth
+        ]
+        for trk in tracks:
+            if trk.classification is not TargetClass.DRONE:
+                continue
+            if not drone_positions:
+                continue
+            err = min(
+                float(np.linalg.norm(np.asarray(trk.position) - p))
+                for p in drone_positions
+            )
+            best_err = min(best_err, err)
+    assert best_err < 100.0
+
+
+def test_range_fields_absent_by_default() -> None:
+    """Bearing-only worlds must not emit range (keeps benchmarks identical)."""
+    world = World(n_drones=3, n_birds=1, seed=4, dropout=0.0)
+    _t, dets, _truth = world.step()
+    assert dets
+    assert all(d.range_m is None and d.range_std_m == 0.0 for d in dets)

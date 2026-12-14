@@ -34,6 +34,13 @@ def _add_world_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--dropout", type=float, default=0.2)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--dt", type=float, default=0.1)
+    p.add_argument(
+        "--range-noise-m",
+        type=float,
+        default=None,
+        help="1-sigma slant-range noise (m) emitted by RF sensors; "
+        "unset = bearing-only",
+    )
 
 
 def _print_report(report: BenchmarkReport) -> None:
@@ -56,6 +63,7 @@ def _bench(args: argparse.Namespace) -> int:
         seed=args.seed,
         dt=args.dt,
         tier=args.tier,
+        rf_range_noise_m=args.range_noise_m,
         audit_path=Path(args.audit) if args.audit else None,
     )
     _print_report(report)
@@ -74,6 +82,7 @@ def _record(args: argparse.Namespace) -> int:
         seed=args.seed,
         dt=args.dt,
         dropout=args.dropout,
+        rf_range_noise_m=args.range_noise_m,
     )
     fixture = record_frames(world, args.ticks, tier=args.tier, provenance=args.provenance)
     path = write_fixture(fixture, Path(args.out))
