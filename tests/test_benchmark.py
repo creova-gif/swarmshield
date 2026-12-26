@@ -10,7 +10,8 @@ directly so the gate cannot drift from the measured path.
 import numpy as np
 
 from swarmshield.eval.benchmark import run_benchmark
-from swarmshield.sim.world import SensorConfig, SensorKind
+from swarmshield.models import SensorKind
+from swarmshield.sim.world import SensorConfig
 
 
 def _extra_rf_sensors() -> list[SensorConfig]:
