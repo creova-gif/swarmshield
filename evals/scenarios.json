@@ -94,7 +94,7 @@
       "dropout": 0.2,
       "seed": 0,
       "ticks": 500,
-      "rationale": "Range-capability evidence: both built-in RF sensors emit 25m 1-sigma slant range (TDOA/radar-class). Sparse 3-sensor geometry with range is the cheapest path past the aspirational MOTA>=0.9 tier — pins the measurement model in the versioned suite.",
+      "rationale": "Range-capability evidence: both built-in RF sensors emit 25m 1-sigma slant range (TDOA/radar-class). Sparse 3-sensor geometry with range is the cheapest path past the aspirational MOTA>=0.9 tier \u2014 pins the measurement model in the versioned suite.",
       "source": "world",
       "rf_range_noise_m": 25.0
     },
@@ -102,7 +102,7 @@
       "name": "recorded-baseline",
       "source": "fixture",
       "fixture": "evals/fixtures/baseline-seed0-200t.json",
-      "rationale": "Recorded stream replay \u2014 proves the fixture path end-to-end (the ingest route lab/pilot captures will use). Matches baseline-swarm world params at 200 ticks."
+      "rationale": "Recorded stream replay \u2014 proves the fixture path end-to-end (the ingest route lab/pilot captures will use). Matches baseline-swarm world params at 200 ticks. Note: absolute MOTA is depressed by spin-up \u2014 confirmed tracks need ~50-100 ticks to mature, so a 200-tick window over-weights the acquisition phase vs. the 500-tick scenarios."
     }
   ]
 }
