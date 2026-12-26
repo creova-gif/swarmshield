@@ -67,15 +67,18 @@ the tentative-track lifecycle.
 
 ## Consequences & Failure Modes
 
-- Verified (1000 ticks, seed 0): sparse opt+2RF geometry with 25 m RF range
-  scores **MOTA 0.879–0.901** (mean 0.891 across seeds 0–4: 0.879 / 0.901 / 0.899 / 0.894 / 0.882); the 4-RF geometry with
-  range scores **0.906** — versus 0.193 / ~0.59 bearing-only at 500 ticks.
-  RMSE drops to ~15 m and bird-track rate falls (range fixes make bird
-  tracks converge faster to classified-BIRD or die as tentative).
-- The aspirational MOTA ≥ 0.9 tier is approached on synthetic data
-  with radar/TDOA-class range noise (five-seed mean 0.891, best 0.902);
-  closing the last ~0.01 is lifecycle/association work, not observability.
-  It no longer requires 5+ bearing-only baselines.
+- Verified (1000 ticks): sparse opt+2RF geometry with 25 m RF range
+  scores **MOTA 0.907–0.940 across all five seeds** (0.912 / 0.907 /
+  0.927 / 0.911 / 0.940, mean 0.919; artifact
+  `benchmarks/benchmark-20261225-222231.json`) after the EXP-008
+  merge-gate retune (120 m → 50 m, which recovered ~+0.03 MOTA by
+  stopping the collapse of second tracks on close drone pairs).
+  RMSE ~15 m and bird-track rate falls (range fixes make bird tracks
+  converge faster to classified-BIRD or die as tentative).
+- The aspirational MOTA ≥ 0.9 tier is **met on all five measured seeds**
+  on synthetic data with radar/TDOA-class range noise — it no longer
+  requires 5+ bearing-only baselines. The bearing-only acceptance gate
+  also improved to 0.843–0.872 (mean 0.860) on opt+4RF.
 - Failure mode: a *bad* range (multipath, spoofing) can now seed tracks
   directly. Mitigations in place: innovation gate on `update_range`, the
   association range gate, tentative-track lifecycle, and class-consistency

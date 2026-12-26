@@ -75,3 +75,20 @@ Verified result — sparse opt+2RF with 25 m 1σ RF slant range reaches
 *existing* 3-sensor geometry beats the 5-baseline bearing-only projection.
 Full numbers in `experiments/tuning-log.md` (range section) and
 `docs/adr/002-range-augmented-measurements.md`.
+
+## Post-sweep update (2026-12-25): merge-gate retune lifts every geometry
+
+EXP-008 diagnosed the residual error as close-pair competition — the
+120 m `merge_duplicates` default was collapsing the second track of
+drone pairs flying <120 m apart. Retuning to 50 m (verified seeds 0–4,
+1000 ticks) improved **all** geometries:
+
+| config | before (mean) | after (mean) |
+|---|---|---|
+| sparse opt+2RF + 25 m range | 0.891 | **0.919 — all seeds ≥0.9** |
+| opt+4RF bearing-only | 0.786 | **0.860** |
+| opt+4RF + 25 m range | 0.906 (seed 0) | **0.956 / 0.963** (seeds 0–1) |
+
+The ≥0.9 aspirational tier is now met on the *sparse* range-augmented
+geometry — no extra baselines required. Artifact:
+`benchmarks/benchmark-20261225-222231.json`.

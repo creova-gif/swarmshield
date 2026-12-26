@@ -59,17 +59,16 @@ a naive cluster-geometry baseline — subject MOTA margin +0.12 to +1.14
 - `swarmshield verify FILE` — verify a hash-chained audit log (detects any
   tamper, deletion, or reorder).
 
-Known gap: coverage churn — ~33% of drone-ticks have no track within the 75 m
-match gate, dominated by track death/reseed cycles when drones fly inside each
-other's association gates. MOTA ~0.5 is a structural plateau for this
-3-bearing-sensor geometry (see `experiments/tuning-log.md`). Spec rescoped
-2026-12-13: acceptance is MOTA ≥0.75 on optical + 4 RF baselines —
-**verified 0.759–0.828 (mean 0.786) across seeds 0–4** on dedicated
-1000-tick runs (`benchmarks/benchmark-20261213-130336.json` seed 0);
-≥0.9 remains aspirational for 5+ RF or ≤0.5° DF precision — **and is now
-approached on synthetic data via the range path**: opt+2RF with 25 m
-slant-range noise scores MOTA 0.879–0.901 (mean 0.891) across seeds 0–4
-(1000 ticks, `benchmarks/benchmark-20261213-183254.json`).
+Known gap: coverage churn — residual misses are dominated by close-pair
+competition (drone pairs <120 m apart share association gates). MOTA ~0.21
+is the bearing-only sparse-geometry floor (see `experiments/tuning-log.md`).
+Spec rescoped 2026-12-13: acceptance is MOTA ≥0.75 on optical + 4 RF
+baselines — **verified 0.843–0.872 (mean 0.860) across seeds 0–4** on
+dedicated 1000-tick runs after the EXP-008 merge-gate retune. The ≥0.9
+aspirational tier is **met on synthetic data via the range path**:
+opt+2RF with 25 m slant-range noise scores MOTA 0.907–0.940 (mean 0.919,
+all five seeds ≥0.9; `benchmarks/benchmark-20261225-222231.json`), and
+opt+4RF+range reaches 0.956–0.963.
 
 ## Development
 

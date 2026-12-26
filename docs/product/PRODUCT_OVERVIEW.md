@@ -40,15 +40,16 @@ sensor drivers ──► Detection[] ──► FusionPipeline.process()
 - UI of any kind.
 - Lab/pilot tier data; all results are `tier: synthetic`.
 - Rescoped acceptance MOTA ≥0.75 on opt+4RF geometry — **verified**
-  0.759–0.828 across seeds 0–4 (mean 0.786) on dedicated
-  1000-tick runs (`benchmarks/benchmark-20261213-130336.json` seed 0);
+  0.843–0.872 across seeds 0–4 (mean 0.860) on dedicated
+  1000-tick runs after the EXP-008 merge-gate retune;
   see `experiments/geometry-sweep.md`.
 - Optional slant-range measurement path (ADR-002): `Detection.range_m`,
   EKF `update_range`, range-gated association, single-sensor ranged
-  seeding. Verified MOTA 0.879–0.901 (mean 0.891, seeds 0–4) on the sparse geometry with 25 m
-  RF range noise — approaching the ≥0.9 aspirational tier on synthetic
-  data (five-seed mean 0.891, best seed 0.902)
-  (`benchmarks/benchmark-20261213-183254.json`).
+  seeding. Verified MOTA **0.907–0.940 (mean 0.919, all five seeds ≥0.9)**
+  on the sparse opt+2RF geometry with 25 m RF range noise — the ≥0.9
+  aspirational tier is met on synthetic data
+  (`benchmarks/benchmark-20261225-222231.json`); opt+4RF+range reaches
+  0.956–0.963.
 
 ## Moat summary
 

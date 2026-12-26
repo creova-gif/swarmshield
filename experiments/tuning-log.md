@@ -142,3 +142,51 @@ Findings:
   noise (five-seed mean 0.891, best seed 0.902) — only on the
   range-capable configuration. The bearing-only
   spec gate (≥0.75 on opt+4RF) is unchanged.
+
+## 2026-12-14 — merge-gate retune closes the residual gap (EXP-008)
+
+Diagnosis of the residual ~0.01–0.02 MOTA gap (sparse opt+2RF + 25 m range,
+500 ticks, seed 0): of ~1154 misses, ~750 are close-pair competition — the
+nearest track exists but lost the Hungarian to another GT, or is already
+claimed by a different drone. GT pairs fly ≤150 m apart ~1100 pair-ticks
+per 500 ticks. `merge_duplicates` at its 120 m default was collapsing the
+second track of every pair separated <120 m — a guaranteed miss for one
+drone plus respawn churn.
+
+Sweep (500 ticks, seed 0 unless noted; `merge_gate_m` is the only variable):
+
+| merge gate | MOTA | RMSE | miss | FP | ID switches |
+|---|---|---|---|---|---|
+| 200 | 0.680 | — | — | — | — |
+| 160 | 0.721 | — | — | — | — |
+| 120 (old default) | 0.809 | 17.7 | 1194 | 710 | 1 |
+| 90 | 0.816 | — | — | — | — |
+| 75 | 0.839 | — | — | — | — |
+| 70 | 0.823 | 17.6 | 811 | 950 | 13 |
+| 60 | 0.838 | 18.1 | 751 | 846 | 19 |
+| **50** | **0.854** | 17.5 | 683 | 764 | 16 |
+| 40 | 0.853 | 17.9 | 627 | 816 | 28 |
+
+Seed check at merge=50 (500 ticks): seed 1 **0.855** (was 0.826),
+seed 2 **0.876** (was 0.830) — consistent ~+0.035 across seeds.
+
+Also swept and rejected on this config: `inconsistent_fix_delete_ratio`
+{6.0, 4.0, 2.5} all worse (0.769/0.734/0.724 — kills real tracks);
+`no_fix_delete_ticks` {15, 20, 45} all worse (0.804/0.789/0.775).
+
+1000-tick verification with merge=50 (the number that matters):
+
+| config | seeds 0–2 | seeds 3–4 |
+|---|---|---|
+| sparse + RF range σ=25 m | 0.912 / 0.907 / 0.927 | 0.911 / 0.940 |
+| opt+4RF bearing-only | 0.853 / 0.843 / 0.867 | 0.864 / 0.872 |
+
+Five-seed means: sparse+r25 **0.919** (all seeds ≥0.9 — the aspirational
+tier is met for the first time); opt+4RF bearing-only **0.860** (was
+0.786). Dedicated artifact: `benchmarks/benchmark-20261225-222231.json`
+(seed 1, MOTA 0.907, RMSE 15.1 m, loop 3.5 ms mean).
+
+The wide merge gate was hurting close drone pairs in *every* geometry —
+bearing-only included. Trade-off noted: ID switches rise to ~16–32 per
+1000-tick run (from ~1), still far inside the MOTA budget since switches
+only cost when they cross the 75 m match gate.

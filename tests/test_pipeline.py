@@ -4,7 +4,14 @@ import numpy as np
 from numpy.typing import NDArray
 
 from swarmshield.fusion.pipeline import FusionPipeline
-from swarmshield.models import Detection, SensorKind, TargetClass, Track
+from swarmshield.fusion.tracker import MultiTracker
+from swarmshield.models import (
+    Detection,
+    Observation,
+    SensorKind,
+    TargetClass,
+    Track,
+)
 from swarmshield.sim.world import World
 
 
@@ -140,3 +147,27 @@ def test_range_fields_absent_by_default() -> None:
     _t, dets, _truth = world.step()
     assert dets
     assert all(d.range_m is None and d.range_std_m == 0.0 for d in dets)
+
+
+def test_merge_gate_preserves_close_distinct_tracks() -> None:
+    """The 50 m merge gate must not collapse distinct close drones.
+
+    Regression for EXP-008: the previous 120 m default merged away the
+    second track of every drone pair separated <120 m — a guaranteed miss
+    per pair plus respawn churn (~+0.04 MOTA recovered at 50 m).
+    """
+    wide = MultiTracker(dt=0.1)
+    for pos in [(1000.0, 0.0, 100.0), (1080.0, 0.0, 100.0)]:
+        wide.create_track(
+            Observation(timestamp=0.0, position=pos, position_std=20.0)
+        )
+    assert wide.merge_duplicates() == 0
+    assert len(wide.active_trackers()) == 2
+
+    tight = MultiTracker(dt=0.1)
+    for pos in [(1000.0, 0.0, 100.0), (1030.0, 0.0, 100.0)]:
+        tight.create_track(
+            Observation(timestamp=0.0, position=pos, position_std=20.0)
+        )
+    assert tight.merge_duplicates() == 1
+    assert len(tight.active_trackers()) == 1

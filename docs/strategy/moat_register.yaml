@@ -30,14 +30,14 @@ moats:
     evaluation_methodology: "Reproducible end-to-end accuracy, latency, and failure-recovery benchmarks against manual and generic LLM baselines."
     benchmark_baseline: "Manual workflow / ungrounded frontier LLM wrapper"
     acceptance_threshold: ">=99% deterministic invariant pass rate; zero unlogged state mutations"
-    latest_verified_result: "Reproducible 1000-tick tier-tagged benchmark: RMSE 23.1m, MOTA 0.508, bird 0.182, loop 7.7ms mean / 10.4ms p95 (benchmarks/benchmark-20261213-044050.json); bearing-persistence streak seeding added 2026-12-13 (MOTA +0.016 mean across seeds 0-2, misses -1300/run, see experiments/tuning-log.md); ADR-002 range measurements added 2026-12-13 — sparse opt+2RF with 25m RF slant range scores MOTA 0.879-0.901 mean 0.891 (seeds 0-4: 0.879/0.901/0.899/0.894/0.882) and opt+4RF+range 0.906, approaching the >=0.9 aspirational tier on synthetic data (mean 0.891, best 0.902) (benchmarks/benchmark-20261213-183254.json); 35 deterministic tests + ruff + mypy --strict green"
+    latest_verified_result: "Reproducible 1000-tick tier-tagged benchmark: RMSE 23.1m, MOTA 0.508, bird 0.182, loop 7.7ms mean / 10.4ms p95 (benchmarks/benchmark-20261213-044050.json); bearing-persistence streak seeding added 2026-12-13 (MOTA +0.016 mean across seeds 0-2, misses -1300/run, see experiments/tuning-log.md); ADR-002 range measurements added 2026-12-13 + EXP-008 merge-gate retune 2026-12-25 (120->50m, close-pair fix) — sparse opt+2RF with 25m RF slant range scores MOTA 0.907-0.940, ALL FIVE SEEDS >=0.9 (mean 0.919; benchmarks/benchmark-20261225-222231.json), opt+4RF+range 0.956-0.963, bearing-only opt+4RF 0.843-0.872 mean 0.860; aspirational >=0.9 tier MET on synthetic data; 37 deterministic tests + ruff + mypy --strict green"
     evidence_references:
       - "tests/"
       - "experiments/tuning-log.md"
       - "docs/evaluation/EVALUATION_METHODOLOGY.md"
     remaining_risks:
       - "Requires real design-partner edge cases to advance from M2 to M3/M4"
-      - "Spec rescoped + VERIFIED 2026-12-13: acceptance MOTA>=0.75 on opt+4RF geometry met on all five seeds (0.759-0.828, mean 0.786; benchmarks/benchmark-20261213-130336.json + evals/results/results-20261213-130133.json). Range extension (ADR-002) verified MOTA 0.879-0.901 (mean 0.891) sparse / 0.906 4RF at 25m range noise — approaching the >=0.9 aspirational tier on synthetic data; lab-tier range-error validation still required"
+      - "Spec rescoped + VERIFIED 2026-12-13: acceptance MOTA>=0.75 on opt+4RF geometry met on all five seeds (now 0.843-0.872, mean 0.860 after EXP-008; benchmarks/benchmark-20261213-130336.json + evals/results/results-20261213-130133.json). Range extension (ADR-002) + merge-gate retune verified MOTA 0.907-0.940 (mean 0.919, all seeds >=0.9) sparse / 0.956-0.963 4RF at 25m range noise — aspirational >=0.9 tier MET on synthetic data; lab-tier range-error validation still required"
     next_milestone: "Implement reproducible benchmark harness in benchmarks/ and verify M3 gate"
 
   - id: "swarmshield-moat-proprietary-resources"

@@ -13,10 +13,12 @@ begins. Mirrors `docs/business/GO_TO_MARKET.md`.
 
 **Exit criteria:** all met. Spec rescoped 2026-12-13 (approved): MOTA ≥0.75
 on optical + 4 RF baseline geometry; `rich-geometry-4rf` eval scenario pins
-the target tier. **Verified:** dedicated 1000-tick acceptance run MOTA
-0.759/0.795/0.828/0.779/0.769 across seeds 0–4 (mean 0.786; seed-0
-artifact `benchmarks/benchmark-20261213-130336.json`) — **acceptance met on
-all five seeds**.
+the target tier. **Verified:** dedicated 1000-tick acceptance runs MOTA
+0.843–0.872 across seeds 0–4 (mean 0.860) after the EXP-008 merge-gate
+retune — **acceptance met on all five seeds with margin**. The ≥0.9
+aspirational tier is also met on synthetic data: sparse opt+2RF + 25 m RF
+slant range scores 0.907–0.940 (mean 0.919, all seeds ≥0.9;
+`benchmarks/benchmark-20261225-222231.json`).
 
 ## Phase 1 — Real observability
 
