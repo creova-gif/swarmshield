@@ -7,7 +7,7 @@ measurement.**
 
 | Baseline | What it measures | Latest result |
 |---|---|---|
-| Naive cluster-geometry tracker (`evals/run.py`) | Value of temporal tracking vs. same-tick geometry only | Subject beats it on all 8 scenarios: MOTA margin +0.119 to +1.143 (`evals/results/results-20261213-183245.json`) |
+| Naive cluster-geometry tracker (`evals/run.py`) | Value of temporal tracking vs. same-tick geometry only | Subject beats it on all 8 scenarios: MOTA margin +0.143 to +1.187 (`evals/results/results-20261225-225149.json`) |
 | First working baseline (2026-12-10, `benchmarks/benchmark-20261210-101003.json`) | Progress of the fusion kernel itself | RMSE 51.2→23.1 m; MOTA −0.84→0.508; loop 17.8→7.7 ms mean |
 
 ## Current verified numbers (seed 0, 1000 ticks, dropout 0.2)

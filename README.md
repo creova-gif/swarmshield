@@ -41,8 +41,8 @@ dropout 0.2, seed 0). Latest artifact:
 | loop time mean / p95 | 17.8 ms | 7.7 / 10.4 ms |
 
 Versioned eval suite (`evals/`): eight manifest-pinned scenarios scored against
-a naive cluster-geometry baseline — subject MOTA margin +0.12 to +1.14
-(`evals/results/results-20261213-183245.json`). Run with
+a naive cluster-geometry baseline — subject MOTA margin +0.14 to +1.19
+(`evals/results/results-20261225-225149.json`). Run with
 `PYTHONPATH=src python evals/run.py`.
 
 ## CLI
