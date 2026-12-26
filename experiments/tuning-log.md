@@ -209,3 +209,34 @@ pairs after the merge retune.
 Rejected: 60 m remains optimal; spread is ±0.02, within seed noise, and
 no value shows a consistent direction. The dedup gate is not the
 binding constraint for close pairs — `merge_duplicates` was.
+
+## merge-gate separability diagnostic (why std-aware merge was rejected)
+
+Instrumented `merge_duplicates` on the range config (500 ticks, seed 0)
+and labeled every track pair <200 m by nearest drone truth. This
+measures whether a covariance/uncertainty-aware merge gate could beat
+the fixed 50 m gate.
+
+| pair label | n | d p10/p50/p90 (m) | mean-std med/p90 (m) |
+|---|---|---|---|
+| same-drone (true duplicate) | 249 | 45 / 82 / 112 | 16 / 41 |
+| distinct drones | 1707 | 89 / 138 / 190 | 12 / 23 |
+| mixed (drone + ghost/bird) | 310 | 113 / 148 / 185 | 18 / 39 |
+| ghost-ghost | 127 | 82 / 110 / 193 | 38 / 48 |
+
+Findings:
+
+- True duplicates live *farther* than the gate: only 29/249 same-drone
+  pairs are <50 m; 87 are 50-80 m and 124 are 80-120 m (coasting/diverged
+  second tracks). The 50 m gate catches ~12% of duplicates.
+- But distinct pairs also populate 50-80 m (98) and even <50 m (19) —
+  the distance distributions overlap almost completely.
+- `position_std` does not separate the classes either: same-drone med
+  16 m vs distinct med 12 m (p90s 41 vs 23 — some signal but heavy
+  overlap); ghost-ghost is the only cleanly separable class (std ~38 m).
+- Conclusion: no (distance, std) gate can cleanly split same-drone
+  duplicates from distinct close pairs. A Mahalanobis/std-aware variant
+  would trade wrong-merges for missed-merges at roughly even odds —
+  rejected on evidence, not intuition. Remaining duplicate FP (~200-400
+  ticks/500) needs upstream prevention (duplicate-birth suppression) or
+  joint multi-frame assignment, both deferred pending pilot data.
