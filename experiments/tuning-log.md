@@ -240,3 +240,10 @@ Findings:
   rejected on evidence, not intuition. Remaining duplicate FP (~200-400
   ticks/500) needs upstream prevention (duplicate-birth suppression) or
   joint multi-frame assignment, both deferred pending pilot data.
+
+Follow-up discriminator check (same diagnostic, hits/tentative captured):
+in the 50-120 m band, same-drone duplicates have min-hits median 8 vs
+distinct pairs 19 — but low min-hits selects ghost-ghost pairs (78%
+<=3) far more than duplicates (30%). Every hits threshold K in
+{2,3,4,6,9} yields wrong-merges > right-merges (best ratio 0.79 at
+K=2). Hits-gated extended merge rejected on the same evidence.
