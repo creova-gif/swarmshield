@@ -190,3 +190,22 @@ The wide merge gate was hurting close drone pairs in *every* geometry —
 bearing-only included. Trade-off noted: ID switches rise to ~16–32 per
 1000-tick run (from ~1), still far inside the MOTA budget since switches
 only cost when they cross the 75 m match gate.
+
+## position_gate_m / dedup-gate sweep (post merge=50, sparse+RF-range σ=25 m, 500 ticks seed 0)
+
+`position_gate_m` couples the clustering admission gate and the
+`has_track_near` seeding-dedup gate, so this sweep moves both. Tested
+whether the 60 m dedup gate still blocks second-track seeding for close
+pairs after the merge retune.
+
+| gate | MOTA | RMSE | miss | FP | ID sw |
+|---|---|---|---|---|---|
+| 30 | 0.833 | 18.2 | 616 | 1014 | 38 |
+| 40 | 0.814 | 18.3 | 662 | 1174 | 27 |
+| 50 | 0.850 | 17.8 | 613 | 869 | 21 |
+| **60** | **0.854** | 17.5 | 683 | 764 | 16 |
+| 75 | 0.846 | 18.6 | 653 | 857 | 31 |
+
+Rejected: 60 m remains optimal; spread is ±0.02, within seed noise, and
+no value shows a consistent direction. The dedup gate is not the
+binding constraint for close pairs — `merge_duplicates` was.
