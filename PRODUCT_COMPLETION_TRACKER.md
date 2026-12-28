@@ -28,10 +28,10 @@ nothing is marked complete without evidence.
 | README / CONTRIBUTING / SECURITY / AGENTS / CLAUDE | Done | present and current |
 | LICENSE | Fixed 2026-12-28 | was a stub; now full Apache-2.0 text |
 | CHANGELOG | Added 2026-12-28 | seeded at 0.1.0 |
-| CI workflow (ruff/mypy/pytest) | Implemented, **cannot run** | no git remote exists |
-| Git remote / PR governance | **Blocked — external decision** | repo is local-only; needs hosting target + visibility decision |
-| Issue/PR templates | PR template exists; issue templates added 2026-12-28 | |
-| Version tags / published artifact | Not started | v0.1.0 defined in CHANGELOG, not tagged/released |
+| CI workflow (ruff/mypy/pytest) | Verified on remote | green on `main` @ `fa504df` (run 52392595498); scipy-stubs gap fixed |
+| Git remote / PR governance | Done 2026-12-28 | public repo `github.com/creova-gif/swarmshield`; `main` protected — requires `test` check, no force-push/delete; CREOVA bootstrap applied per global rule |
+| Issue/PR templates | Done | bug_report + feature_request + PR template |
+| Version tags / published artifact | Not started | v0.1.0 defined in CHANGELOG, not tagged/released; PyPI publish needs account/token |
 
 ## Quality gates (all run locally 2026-12-28)
 
@@ -47,11 +47,11 @@ tooling evaluated and deferred until a UI surface exists.
 
 ## External dependencies (exact next actions)
 
-1. **Git hosting** — create remote (e.g. `creova-gif/swarmshield`), choose
-   public/private, push, enable branch protection, then PR workflow activates.
+1. ~~Git hosting~~ — done: public `creova-gif/swarmshield`, main pushed,
+   branch protection live, CI verified green.
 2. **Hardware/protocol decision** — select RF DF + optical sensor/message
    format to implement the first real `DetectionSource` driver.
 3. **Design partners / lab capture** — needed for lab-tier eval fixtures and
    the Phase-2 data moat.
-4. **Release decision** — tag v0.1.0 and publish (PyPI or private index) once
-   remote exists.
+4. **Release decision** — tag v0.1.0 and publish (PyPI needs account/token,
+   or GitHub Release only).

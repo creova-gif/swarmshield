@@ -42,14 +42,16 @@ honest. No marketing website exists — none was requested by the product spec
 and none is required for a library release. External dependency if a site is
 wanted later.
 
-## Gate 6 — Repository: PASS locally / BLOCKED remotely
+## Gate 6 — Repository: PASS
 
 - Structure, naming, README, CONTRIBUTING, SECURITY, LICENSE (fixed),
-  CHANGELOG (added), ADRs, docs tree — all present and accurate.
-- CI defined and verified equivalent locally (ruff + mypy strict + pytest,
-  Python 3.12 — matching `ci.yml`).
-- **Blocker:** no git remote → CI never runs, no PRs possible, no branch
-  protection, no release tags. Next action: create remote and push.
+  CHANGELOG (added), ADRs, docs tree, API reference, issue templates — all
+  present and accurate.
+- CI **verified running on the remote**: `github.com/creova-gif/swarmshield`
+  (public), green on `main` @ `fa504df`.
+- Branch protection on `main`: requires `test` status check (strict),
+  blocks force-pushes and deletion.
+- CREOVA AI toolchain bootstrap applied per maintainer global rule.
 
 ## Gate 7 — Quality: PASS
 
@@ -61,18 +63,17 @@ wanted later.
 - Known residual risks documented honestly (synthetic-only accuracy claims,
   coverage churn mechanism, single-maintainer bus factor).
 
-## Gate 8 — Release: BLOCKED
+## Gate 8 — Release: PARTIAL
 
-- No remote, no tags, no published artifact, no deployment (nothing to
-  deploy — library).
-- PR approvals/merge governance cannot execute without a remote.
+- Remote live, CI green, branch protection active, PR workflow now possible.
+- Remaining: tag `v0.1.0` + GitHub release; PyPI publish needs an
+  account/token (external credential). Nothing to deploy — library artifact.
 
 ## Exact next actions to reach release
 
-1. User decision: create git remote (suggest `creova-gif/swarmshield`,
-   **private** given moat/strategy docs), push `main`, add branch protection
-   requiring the existing CI checks.
-2. `git tag v0.1.0` + GitHub release with CHANGELOG excerpt.
+1. ~~Create git remote~~ — done (public `creova-gif/swarmshield`, protected main).
+2. `git tag v0.1.0` + GitHub release with CHANGELOG excerpt — pending release
+   decision.
 3. Optional: `pip install build && python -m build` → publish to PyPI (needs
-   PyPI account/token — external credential) or keep private.
+   PyPI account/token — external credential).
 4. Then Phase-1 hardware driver work begins (external dependency #2 above).
