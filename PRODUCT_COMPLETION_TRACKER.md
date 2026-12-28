@@ -31,7 +31,7 @@ nothing is marked complete without evidence.
 | CI workflow (ruff/mypy/pytest) | Verified on remote | green on `main` @ `fa504df` (run 52392595498); scipy-stubs gap fixed |
 | Git remote / PR governance | Done 2026-12-28 | public repo `github.com/creova-gif/swarmshield`; `main` protected — requires `test` check, no force-push/delete; CREOVA bootstrap applied per global rule |
 | Issue/PR templates | Done | bug_report + feature_request + PR template |
-| Version tags / published artifact | Not started | v0.1.0 defined in CHANGELOG, not tagged/released; PyPI publish needs account/token |
+| Version tags / published artifact | Done 2026-12-28 | tag `v0.1.0` pushed; GitHub Release published; PyPI publish still needs account/token |
 
 ## Quality gates (all run locally 2026-12-28)
 
@@ -53,5 +53,5 @@ tooling evaluated and deferred until a UI surface exists.
    format to implement the first real `DetectionSource` driver.
 3. **Design partners / lab capture** — needed for lab-tier eval fixtures and
    the Phase-2 data moat.
-4. **Release decision** — tag v0.1.0 and publish (PyPI needs account/token,
-   or GitHub Release only).
+4. ~~Release decision~~ — done: `v0.1.0` tagged + GitHub Release published.
+   Optional remaining: PyPI publish (needs account/token).

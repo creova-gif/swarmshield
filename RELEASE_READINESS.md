@@ -63,17 +63,17 @@ wanted later.
 - Known residual risks documented honestly (synthetic-only accuracy claims,
   coverage churn mechanism, single-maintainer bus factor).
 
-## Gate 8 — Release: PARTIAL
+## Gate 8 — Release: PASS (GitHub) / PyPI optional
 
-- Remote live, CI green, branch protection active, PR workflow now possible.
-- Remaining: tag `v0.1.0` + GitHub release; PyPI publish needs an
-  account/token (external credential). Nothing to deploy — library artifact.
+- Remote live, CI green, branch protection active, PR workflow possible.
+- `v0.1.0` tagged and published as a GitHub Release (2026-12-28).
+- Optional remaining: PyPI publish needs an account/token (external
+  credential). Nothing to deploy — library artifact.
 
 ## Exact next actions to reach release
 
 1. ~~Create git remote~~ — done (public `creova-gif/swarmshield`, protected main).
-2. `git tag v0.1.0` + GitHub release with CHANGELOG excerpt — pending release
-   decision.
+2. ~~Tag + GitHub release~~ — done: `v0.1.0` published 2026-12-28.
 3. Optional: `pip install build && python -m build` → publish to PyPI (needs
    PyPI account/token — external credential).
 4. Then Phase-1 hardware driver work begins (external dependency #2 above).
