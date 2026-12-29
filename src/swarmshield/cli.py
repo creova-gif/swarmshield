@@ -6,6 +6,8 @@ Subcommands:
 - ``record``  — record a simulation stream to a ``swarmshield-fixture/1`` JSON file.
 - ``replay``  — score a pipeline on a recorded fixture (report tier comes from
   the fixture and cannot be overridden).
+- ``stream``  — run the pipeline live on a UDP detection feed.
+- ``emit``    — stream simulated detections over UDP (feed for ``stream``).
 - ``verify``  — verify a hash-chained track-history audit log.
 """
 
@@ -13,10 +15,12 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
 from collections.abc import Callable
 from pathlib import Path
 
-from swarmshield.audit import verify_log
+from swarmshield.audit import TrackAuditLog, verify_log
+from swarmshield.drivers import UdpDetectionEmitter, UdpDetectionSource
 from swarmshield.eval.benchmark import BenchmarkReport, run_benchmark, write_report
 from swarmshield.eval.replay import (
     load_fixture,
@@ -24,6 +28,8 @@ from swarmshield.eval.replay import (
     run_fixture,
     write_fixture,
 )
+from swarmshield.fusion.pipeline import FusionPipeline
+from swarmshield.models import TrackStatus
 from swarmshield.sim.world import World
 
 
@@ -106,6 +112,64 @@ def _verify(args: argparse.Namespace) -> int:
     return 0
 
 
+def _stream(args: argparse.Namespace) -> int:
+    pipeline = FusionPipeline(dt=args.dt)
+    audit = TrackAuditLog(Path(args.audit)) if args.audit else None
+    ticks = 0
+    try:
+        with UdpDetectionSource(
+            args.host, args.port, timeout_s=max(2.0 * args.dt, 0.2)
+        ) as src:
+            while args.ticks <= 0 or ticks < args.ticks:
+                detections = src.poll()
+                start = time.process_time()
+                tracks = pipeline.process(detections)
+                loop_ms = (time.process_time() - start) * 1000.0
+                if audit is not None:
+                    audit.observe(ticks, tracks)
+                n_confirmed = sum(
+                    1 for t in tracks if t.status is TrackStatus.CONFIRMED
+                )
+                print(
+                    f"tick {ticks:>6} | dets {len(detections):>3} | "
+                    f"tracks {len(tracks):>3} ({n_confirmed} confirmed) | "
+                    f"loop {loop_ms:.1f}ms",
+                    flush=True,
+                )
+                ticks += 1
+    except KeyboardInterrupt:
+        print("\ninterrupted", file=sys.stderr)
+    finally:
+        if audit is not None:
+            audit.close()
+    if args.audit:
+        print(f"audit             {args.audit} ({verify_log(Path(args.audit))} records, chain ok)")
+    return 0
+
+
+def _emit(args: argparse.Namespace) -> int:
+    world = World(
+        n_drones=args.n_drones,
+        n_birds=args.n_birds,
+        seed=args.seed,
+        dt=args.dt,
+        dropout=args.dropout,
+        rf_range_noise_m=args.range_noise_m,
+    )
+    sent = 0
+    try:
+        with UdpDetectionEmitter(args.host, args.port) as tx:
+            while args.ticks <= 0 or sent < args.ticks:
+                _t, detections, _truth = world.step()
+                tx.send(detections)
+                sent += 1
+                time.sleep(args.dt)
+    except KeyboardInterrupt:
+        print("\ninterrupted", file=sys.stderr)
+    print(f"emitted {sent} ticks to {args.host}:{args.port}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="swarmshield",
@@ -131,6 +195,20 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("fixture", help="path to a swarmshield-fixture/1 JSON file")
     p.add_argument("--out", default="", help="report output dir ('' to skip)")
     p.set_defaults(fn=_replay)
+
+    p = sub.add_parser("stream", help="run the pipeline live on a UDP detection feed")
+    p.add_argument("--host", default="0.0.0.0", help="UDP bind address")
+    p.add_argument("--port", type=int, default=9760)
+    p.add_argument("--ticks", type=int, default=0, help="0 = run until Ctrl-C")
+    p.add_argument("--dt", type=float, default=0.1)
+    p.add_argument("--audit", default="", help="write hash-chained audit log to this path")
+    p.set_defaults(fn=_stream)
+
+    p = sub.add_parser("emit", help="stream simulated detections over UDP")
+    _add_world_args(p)
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=9760)
+    p.set_defaults(fn=_emit)
 
     p = sub.add_parser("verify", help="verify a hash-chained audit log")
     p.add_argument("audit", help="path to an audit .jsonl file")

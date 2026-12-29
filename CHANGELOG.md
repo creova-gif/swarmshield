@@ -9,8 +9,11 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - `UdpDetectionSource` / `UdpDetectionEmitter` live-ingest driver: normalized
-  `Detection` ticks over UDP (one JSON array per datagram), the gateway path
-  for real sensor integrations. Timeout-on-quiet = dropout, not error.
+  `Detection` ticks over UDP (one JSON object per datagram; arrays also
+  accepted), the gateway path for real sensor integrations. Timeout-on-quiet
+  = dropout, not error.
+- `swarmshield stream` / `swarmshield emit` CLI: live pipeline on a UDP feed,
+  plus a paced sim emitter for end-to-end testing without hardware.
 - Package metadata for PyPI: description, readme, license, classifiers,
   project URLs.
 

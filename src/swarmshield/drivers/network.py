@@ -1,10 +1,14 @@
 """UDP detection source/emitter: live network ingest for sensor gateways.
 
-Wire format — one datagram per tick, payload is a JSON array of ``Detection``
-objects (identical serialization to the JSONL fixture lines), or a single
-``Detection`` object::
+Wire format — one datagram per ``Detection``, payload is a single
+``Detection`` object (a JSON array is also accepted for batch senders)::
 
-    [{"sensor_id": "rf-1", "sensor_kind": "rf", ...}, ...]
+    {"sensor_id": "rf-1", "sensor_kind": "rf", ...}
+
+Per-detection datagrams keep every message far below UDP size limits
+regardless of tick density; ``poll`` drains all pending datagrams into one
+tick, so tick boundaries are defined by the consumer's poll cadence, not
+the sender's.
 
 This is the live-ingest path: a vendor adapter or site gateway normalizes
 proprietary sensor output (RF DF bearings, optical tracks, radar plots) into
@@ -31,7 +35,6 @@ from swarmshield.models import Detection
 
 _DETECTIONS = TypeAdapter(list[Detection])
 _DETECTION = TypeAdapter(Detection)
-_MAX_DATAGRAM = 65507
 
 
 def _decode_datagram(data: bytes) -> list[Detection]:
@@ -76,7 +79,7 @@ class UdpDetectionSource(DetectionSource):
             ready, _, _ = select.select([self._sock], [], [], 0)
             if not ready:
                 return out
-            data, _addr = self._sock.recvfrom(_MAX_DATAGRAM)
+            data, _addr = self._sock.recvfrom(65507)
             out.extend(_decode_datagram(data))
 
     def close(self) -> None:
@@ -90,15 +93,21 @@ class UdpDetectionSource(DetectionSource):
 
 
 class UdpDetectionEmitter:
-    """Sends ``Detection`` ticks as UDP datagrams (gateway/test counterpart)."""
+    """Sends ``Detection`` ticks as UDP datagrams (gateway/test counterpart).
+
+    ``send`` emits one datagram per detection so arbitrarily dense ticks
+    never exceed datagram size limits; receivers merge pending datagrams
+    into a tick on each ``poll``.
+    """
 
     def __init__(self, host: str, port: int) -> None:
         self._addr = (host, port)
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
     def send(self, detections: list[Detection]) -> None:
-        payload = json.dumps([d.model_dump(mode="json") for d in detections])
-        self._sock.sendto(payload.encode(), self._addr)
+        for det in detections:
+            payload = json.dumps(det.model_dump(mode="json"))
+            self._sock.sendto(payload.encode(), self._addr)
 
     def close(self) -> None:
         self._sock.close()

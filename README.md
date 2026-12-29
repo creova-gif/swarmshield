@@ -56,6 +56,12 @@ a naive cluster-geometry baseline — subject MOTA margin +0.14 to +1.19
   `swarmshield-fixture/1` JSON file.
 - `swarmshield replay FILE` — score the pipeline on a recorded fixture
   (report tier comes from the fixture; lab data can't be mislabeled).
+- `swarmshield stream [--host H --port P --ticks N --audit FILE]` — run the
+  pipeline live on a UDP `Detection` feed (one JSON object per datagram);
+  prints per-tick detection/track counts. `--ticks 0` runs until Ctrl-C.
+- `swarmshield emit [world args] [--host H --port P]` — stream simulated
+  detections over UDP at real-time pace; the feed for `stream` (and a
+  reference for writing vendor adapters).
 - `swarmshield verify FILE` — verify a hash-chained audit log (detects any
   tamper, deletion, or reorder).
 

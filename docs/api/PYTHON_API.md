@@ -40,11 +40,12 @@ from swarmshield.drivers.network import UdpDetectionSource, UdpDetectionEmitter
 Implement `DetectionSource` for real hardware; `JsonlDetectionSource` replays
 recorded streams (used by `swarmshield replay` and lab-tier fixtures).
 `UdpDetectionSource`/`UdpDetectionEmitter` are the live-ingest path: one UDP
-datagram per tick carrying a JSON array of `Detection` objects (or a single
-object), the same serialization as JSONL lines — intended for vendor adapters
-or site gateways that normalize proprietary sensor output. `poll()` returns
-the merged tick, `[]` on timeout (dropout is not an error). The protocol has
-no authentication — deploy on a trusted interface/VLAN.
+datagram per `Detection` (a JSON array per datagram is also accepted),
+schema-identical to the `Detection` model — intended for vendor adapters or
+site gateways that normalize proprietary sensor output. `poll()` drains all
+pending datagrams into one tick and returns `[]` on timeout (dropout is not
+an error). The protocol has no authentication — deploy on a trusted
+interface/VLAN.
 
 ## `swarmshield.eval`
 
