@@ -3,12 +3,32 @@ name = "swarmshield"
 version = "0.1.0"
 license = {text = "Apache-2.0"}
 description = "Multi-sensor airspace & counter-drone fusion: EKF tracking, clutter rejection, swarm-scale airspace awareness"
+readme = "README.md"
 requires-python = ">=3.12"
+authors = [
+    {name = "SwarmShield contributors"},
+]
+keywords = ["counter-drone", "sensor-fusion", "ekf", "tracking", "multistatic", "airspace-awareness"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
 dependencies = [
     "pydantic>=2.9",
     "numpy>=2.0",
     "scipy>=1.13",
 ]
+
+[project.urls]
+Homepage = "https://github.com/creova-gif/swarmshield"
+Repository = "https://github.com/creova-gif/swarmshield"
+Issues = "https://github.com/creova-gif/swarmshield/issues"
+Changelog = "https://github.com/creova-gif/swarmshield/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [
