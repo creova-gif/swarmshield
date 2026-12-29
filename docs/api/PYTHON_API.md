@@ -34,10 +34,17 @@ single-sensor) → EKF updates → lifecycle → emitted tracks.
 ```python
 from swarmshield.drivers.base import DetectionSource   # Protocol: poll() -> list[Detection]
 from swarmshield.drivers.jsonl import JsonlDetectionSource, dump_detection_ticks
+from swarmshield.drivers.network import UdpDetectionSource, UdpDetectionEmitter
 ```
 
 Implement `DetectionSource` for real hardware; `JsonlDetectionSource` replays
 recorded streams (used by `swarmshield replay` and lab-tier fixtures).
+`UdpDetectionSource`/`UdpDetectionEmitter` are the live-ingest path: one UDP
+datagram per tick carrying a JSON array of `Detection` objects (or a single
+object), the same serialization as JSONL lines — intended for vendor adapters
+or site gateways that normalize proprietary sensor output. `poll()` returns
+the merged tick, `[]` on timeout (dropout is not an error). The protocol has
+no authentication — deploy on a trusted interface/VLAN.
 
 ## `swarmshield.eval`
 

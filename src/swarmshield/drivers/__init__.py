@@ -11,9 +11,15 @@ from swarmshield.drivers.jsonl import (
     JsonlDetectionSource,
     dump_detection_ticks,
 )
+from swarmshield.drivers.network import (
+    UdpDetectionEmitter,
+    UdpDetectionSource,
+)
 
 __all__ = [
     "DetectionSource",
     "JsonlDetectionSource",
+    "UdpDetectionEmitter",
+    "UdpDetectionSource",
     "dump_detection_ticks",
 ]

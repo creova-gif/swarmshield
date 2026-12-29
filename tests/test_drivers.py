@@ -3,7 +3,12 @@
 import json
 from pathlib import Path
 
-from swarmshield.drivers import JsonlDetectionSource, dump_detection_ticks
+from swarmshield.drivers import (
+    JsonlDetectionSource,
+    UdpDetectionEmitter,
+    UdpDetectionSource,
+    dump_detection_ticks,
+)
 from swarmshield.drivers.base import DetectionSource
 from swarmshield.models import Detection, SensorKind
 from swarmshield.sim.world import World
@@ -60,3 +65,57 @@ def test_dump_detection_ticks_round_trip(tmp_path: Path) -> None:
         total += len(src.poll())
     assert total > 0
     assert src.poll() == []  # EOF
+
+
+def test_udp_source_round_trip(tmp_path: Path) -> None:
+    import socket
+
+    # find a free port by binding then releasing
+    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    probe.bind(("127.0.0.1", 0))
+    port = probe.getsockname()[1]
+    probe.close()
+
+    with (
+        UdpDetectionSource("127.0.0.1", port, timeout_s=2.0) as src,
+        UdpDetectionEmitter("127.0.0.1", port) as tx,
+    ):
+        tx.send([_det("rf-1", 0.3)])
+        tx.send([_det("opt-1", -0.2), _det("rf-2", 0.9)])
+        tick = src.poll()
+    assert len(tick) == 3
+    assert {d.sensor_id for d in tick} == {"rf-1", "opt-1", "rf-2"}
+
+
+def test_udp_source_timeout_returns_empty() -> None:
+    import socket
+
+    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    probe.bind(("127.0.0.1", 0))
+    port = probe.getsockname()[1]
+    probe.close()
+
+    with UdpDetectionSource("127.0.0.1", port, timeout_s=0.1) as src:
+        assert src.poll() == []  # quiet period = dropout, not error
+
+
+def test_udp_source_rejects_malformed_datagram() -> None:
+    import socket
+
+    probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    probe.bind(("127.0.0.1", 0))
+    port = probe.getsockname()[1]
+    probe.close()
+
+    with UdpDetectionSource("127.0.0.1", port, timeout_s=2.0) as src:
+        tx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            tx.sendto(b"not json", ("127.0.0.1", port))
+            try:
+                src.poll()
+            except ValueError as e:
+                assert "invalid" in str(e)
+            else:  # pragma: no cover
+                raise AssertionError("expected ValueError")
+        finally:
+            tx.close()

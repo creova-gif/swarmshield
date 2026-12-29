@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `UdpDetectionSource` / `UdpDetectionEmitter` live-ingest driver: normalized
+  `Detection` ticks over UDP (one JSON array per datagram), the gateway path
+  for real sensor integrations. Timeout-on-quiet = dropout, not error.
+- Package metadata for PyPI: description, readme, license, classifiers,
+  project URLs.
+
 ## [0.1.0] — 2026-12-26
 
 Initial public-quality release of the synthetic-tier fusion kernel.
